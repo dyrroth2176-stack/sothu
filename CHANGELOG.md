@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 1.0.1 — Đổi icon app
+- Icon app (màn hình chính, maskable, apple-touch, favicon) đổi sang ảnh của người dùng.
+- Thêm `scripts/make-icons-from-photo.ps1` để tạo lại bộ icon từ một ảnh bất kỳ.
+
 ## 1.0.0 — Mốc 8: Hoàn thiện phát hành chính thức
 - **Hiệu năng 5.000 khoản**: bổ sung script dev `scripts/seed-5000.mjs` (không đóng gói vào `dist/`) và test hiệu năng `tests/perf.test.js` xác nhận truy vấn Lịch 1 tháng và tổng hợp Báo cáo năm/toàn kì + vẽ 3 biểu đồ SVG chạy `< 300 ms`.
 - **Trải nghiệm & trợ năng (360–430px)**: nâng độ tương phản chữ phụ (`--text-dim`) đọc rõ ngoài nắng, chuẩn hóa vùng chạm ≥ 44px cho các nút điều hướng/kéo thả, bổ sung `aria-label` cho nút biểu tượng và biểu đồ SVG.
