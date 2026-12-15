@@ -1,5 +1,15 @@
 # Nhật ký thay đổi
 
+## 0.6.0 — Mốc 5: Cài đặt, Tìm kiếm, Định kì, Nhiều sổ, 6 Theme & Sao lưu
+- Màn **Khác (`#khac`)** đầy đủ cài đặt cơ bản: chuyển 2 công tắc `"Chế độ hỗ trợ nhập liên tục"` và `"Bàn phím như máy tính"` từ màn Nhập vào sang Khác; bổ sung số dư ban đầu, hiển thị số dư đầu kì trên báo cáo, ngày bắt đầu tháng (1–28), tháng bắt đầu năm (1–12), số tiền trên Lịch, thứ bắt đầu lịch, thứ tự hiển thị danh mục (tự chọn / dùng nhiều nhất), tab khởi động, loại nhập mặc định, thông báo nhắc ghi chép hàng ngày (`registration.showNotification`), xóa tất cả dữ liệu (xác nhận 2 bước).
+- **Khóa mã PIN 4 số** (`src/lib/pin.js`, `src/ui/pinlock.js`): lưu hash SHA-256 qua `crypto.subtle`, khóa khi mở app.
+- **Nhiều sổ kế toán**: tạo/đổi tên/xóa/chuyển sổ nhanh, dữ liệu tách biệt theo `bookId`.
+- **6 màu chủ đề** (`Monotone Black`, `Story Black`, `Long night`, `Simple Gray`, `Blue Wind`, `Carrot`) áp tức thì qua `data-theme` + chọn dấu phân tách tiền (`.` / `,` / khoảng trắng).
+- **Sao lưu & Khôi phục JSON** (`src/lib/backup.js`): xuất `sothu-backup-YYYYMMDD.json` (có Web Share nếu hỗ trợ), khôi phục có xem trước số bản ghi & chạy migration cho file cũ; xuất **Excel/CSV** theo khoảng ngày có BOM UTF-8.
+- **Tìm kiếm (`#timkiem`)**: tìm theo ghi chú/danh mục/số tiền, lọc Toàn thời gian / theo năm, hộp tổng, nhóm theo ngày, xuất CSV, nối nút 🔍 trên Lịch.
+- **Chi phí cố định & thu nhập định kì (`#dinhki`, `src/lib/recurrence.js`)**: tạo mẫu lặp tháng/tuần (ngày 29–31 tự lùi cuối tháng), tự sinh khoản đến hạn khi mở app không trùng lặp.
+- Test Vitest cho `recurrence.js`, PIN SHA-256, CSV BOM và vòng tròn sao lưu → xóa hết → khôi phục khớp hash tổng (`tests/recurrence.test.js`, `tests/backup.test.js`).
+
 ## 0.5.0 — Mốc 4: Ngân sách + Quản lý danh mục
 - Tab **Ngân sách (`#ngansach`)**: thanh kỳ tháng, khối Tổng ngân sách (thanh tiến độ, Còn lại, %, Ngân sách | Chi tiêu), danh sách từng danh mục chi tiêu; vượt 100% đổi màu cảnh báo, còn lại âm tô đỏ; tự động kế thừa ngân sách tháng gần nhất trước đó.
 - **Cài đặt ngân sách**: ô Tổng ngân sách, ô từng danh mục dùng bàn phím máy tính kèm nút `"Hoàn thành"`, dòng `"Tổng ngân sách theo hạng mục"`, công tắc `"Bao gồm chi tiêu chưa đặt ngân sách"` kèm giải thích Bật/Tắt, đặt `data-dirty="true"` khi chỉnh sửa.

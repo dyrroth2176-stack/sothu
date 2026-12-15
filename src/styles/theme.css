@@ -1,19 +1,99 @@
-/* Theme mặc định: Monotone Black. Các theme khác (Mốc 5) chỉ cần đổi biến này
-   qua thuộc tính data-theme trên <html>. */
-:root {
+/* Theme mặc định: Monotone Black. Các theme khác đổi qua data-theme trên <html>. */
+:root,
+[data-theme="monotone-black"] {
   --bg: #111113;
   --surface: #1c1c1f;
   --surface-2: #26262a;
   --line: #2f2f34;
   --text: #f2f2f4;
   --text-dim: #9a9aa2;
-  --accent: #ff8c32;     /* tab đang chọn, nút chính, viền danh mục đang chọn */
+  --accent: #ff8c32;
   --on-accent: #111113;
-  --income: #4da3ff;     /* thu nhập: xanh dương */
-  --expense: #ff6a3d;    /* chi tiêu: đỏ cam */
-  --sat: #4da3ff;        /* Thứ 7 */
-  --sun: #ff6a3d;        /* Chủ nhật */
+  --income: #4da3ff;
+  --expense: #ff6a3d;
+  --sat: #4da3ff;
+  --sun: #ff6a3d;
   --radius: 12px;
   --tap: 48px;
+  color-scheme: dark;
+}
+
+[data-theme="story-black"] {
+  --bg: #0c0d10;
+  --surface: #171920;
+  --surface-2: #222530;
+  --line: #2d3140;
+  --text: #f4f6fa;
+  --text-dim: #9aa2b2;
+  --accent: #f4c44e;
+  --on-accent: #121214;
+  --income: #5eb2ff;
+  --expense: #ff7052;
+  --sat: #5eb2ff;
+  --sun: #ff7052;
+  color-scheme: dark;
+}
+
+[data-theme="long-night"] {
+  --bg: #0c1424;
+  --surface: #132038;
+  --surface-2: #1c2e4f;
+  --line: #283f69;
+  --text: #eef4ff;
+  --text-dim: #97accb;
+  --accent: #57b5ff;
+  --on-accent: #091220;
+  --income: #4ee1b3;
+  --expense: #ff7762;
+  --sat: #66c2ff;
+  --sun: #ff7762;
+  color-scheme: dark;
+}
+
+[data-theme="simple-gray"] {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #e7e9ee;
+  --line: #d4d8e0;
+  --text: #16181d;
+  --text-dim: #5d6472;
+  --accent: #2c3440;
+  --on-accent: #ffffff;
+  --income: #1668d8;
+  --expense: #d94326;
+  --sat: #1668d8;
+  --sun: #d94326;
+  color-scheme: light;
+}
+
+[data-theme="blue-wind"] {
+  --bg: #eef5fc;
+  --surface: #ffffff;
+  --surface-2: #dcebfa;
+  --line: #c4ddf4;
+  --text: #10243a;
+  --text-dim: #4c6785;
+  --accent: #1c7ed6;
+  --on-accent: #ffffff;
+  --income: #0d7a5f;
+  --expense: #d94832;
+  --sat: #1c7ed6;
+  --sun: #d94832;
+  color-scheme: light;
+}
+
+[data-theme="carrot"] {
+  --bg: #181311;
+  --surface: #251d1a;
+  --surface-2: #332722;
+  --line: #44352f;
+  --text: #faf3ef;
+  --text-dim: #b8a39a;
+  --accent: #ff7831;
+  --on-accent: #160f0c;
+  --income: #57b5ff;
+  --expense: #ff5d47;
+  --sat: #57b5ff;
+  --sun: #ff5d47;
   color-scheme: dark;
 }

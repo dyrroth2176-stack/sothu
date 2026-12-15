@@ -2,6 +2,7 @@
 import { openDB } from 'idb';
 import { S } from './strings.js';
 import { isValidDateKey } from './dates.js';
+import { getDueOccurrences } from './recurrence.js';
 
 export const DB_NAME = 'sothu';
 export const SCHEMA_VERSION = 1;
@@ -60,6 +61,9 @@ export const DEFAULT_SETTINGS = {
   initialBalance: 0,
   showInitialBalanceOnReport: true,
   budgetIncludeUnset: true,
+  dailyReminderEnabled: false,
+  dailyReminderTime: '21:00',
+  pinHash: '',
 };
 
 function makeId() {
@@ -263,6 +267,184 @@ export async function getActiveBookId() {
   const db = await initDB();
   const row = await db.get('meta', 'activeBookId');
   return row?.value;
+}
+
+export async function setActiveBookId(bookId) {
+  const db = await initDB();
+  const book = await db.get('books', bookId);
+  if (!book) throw new Error(`Không tìm thấy sổ: ${bookId}`);
+  await db.put('meta', { key: 'activeBookId', value: bookId });
+}
+
+export async function listBooks() {
+  const db = await initDB();
+  const rows = await db.getAll('books');
+  return rows.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt ?? 0) - (b.createdAt ?? 0));
+}
+
+export async function createBook(name) {
+  const clean = String(name || '').trim();
+  if (!clean) throw new Error('Tên sổ không được để trống.');
+  const db = await initDB();
+  const existing = await listBooks();
+  const maxOrder = existing.reduce((m, b) => Math.max(m, b.order ?? 0), -1);
+  const book = {
+    id: makeId(),
+    name: clean,
+    createdAt: Date.now(),
+    order: maxOrder + 1,
+  };
+  const defaultCats = buildDefaultCategories(book.id);
+  const tx = db.transaction(['books', 'categories'], 'readwrite');
+  await tx.objectStore('books').put(book);
+  const catStore = tx.objectStore('categories');
+  for (const c of defaultCats) await catStore.put(c);
+  await tx.done;
+  return book;
+}
+
+export async function renameBook(bookId, name) {
+  const clean = String(name || '').trim();
+  if (!clean) throw new Error('Tên sổ không được để trống.');
+  const db = await initDB();
+  const book = await db.get('books', bookId);
+  if (!book) throw new Error(`Không tìm thấy sổ: ${bookId}`);
+  const next = { ...book, name: clean };
+  await db.put('books', next);
+  return next;
+}
+
+export async function deleteBook(bookId) {
+  const db = await initDB();
+  const books = await listBooks();
+  if (books.length <= 1) throw new Error('Không thể xóa sổ cuối cùng.');
+  const remaining = books.filter((b) => b.id !== bookId);
+  const tx = db.transaction(
+    ['books', 'categories', 'transactions', 'budgets', 'recurring', 'funds', 'meta'],
+    'readwrite',
+  );
+
+  for (const storeName of ['categories', 'transactions', 'recurring', 'funds']) {
+    const rows = await tx.objectStore(storeName).index('by_book').getAll(bookId);
+    for (const r of rows) await tx.objectStore(storeName).delete(r.id);
+  }
+  const allBudgets = await tx.objectStore('budgets').getAll();
+  for (const b of allBudgets) {
+    if (b.bookId === bookId) await tx.objectStore('budgets').delete(b.id);
+  }
+
+  await tx.objectStore('books').delete(bookId);
+  const active = (await tx.objectStore('meta').get('activeBookId'))?.value;
+  if (active === bookId) {
+    await tx.objectStore('meta').put({ key: 'activeBookId', value: remaining[0].id });
+  }
+  await tx.done;
+}
+
+export async function getCategoryUsageCounts(bookId) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const rows = await db.getAllFromIndex('transactions', 'by_book', activeBook);
+  const counts = new Map();
+  for (const r of rows) {
+    counts.set(r.catId, (counts.get(r.catId) || 0) + 1);
+  }
+  return counts;
+}
+
+export async function listRecurring(bookId) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const rows = await db.getAllFromIndex('recurring', 'by_book', activeBook);
+  return rows.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+}
+
+export async function saveRecurring(item) {
+  const db = await initDB();
+  const activeBook = item.bookId || (await getActiveBookId());
+  if (!isValidDateKey(item.start)) throw new Error('Ngày bắt đầu không hợp lệ.');
+  if (item.end && !isValidDateKey(item.end)) throw new Error('Ngày kết thúc không hợp lệ.');
+  if (!Number.isInteger(item.amount) || item.amount <= 0) throw new Error('Số tiền không hợp lệ.');
+
+  const record = {
+    id: item.id || makeId(),
+    bookId: activeBook,
+    name: String(item.name || '').trim(),
+    kind: item.kind === 'in' ? 'in' : 'out',
+    amount: item.amount,
+    catId: item.catId,
+    note: String(item.note || '').trim(),
+    rule: item.rule,
+    start: item.start,
+    end: item.end || null,
+    lastGenerated: item.lastGenerated || null,
+    createdAt: item.createdAt || Date.now(),
+  };
+  await db.put('recurring', record);
+  return record;
+}
+
+export async function deleteRecurring(id) {
+  const db = await initDB();
+  await db.delete('recurring', id);
+}
+
+export async function listTransactionsByRecurring(bookId, recurringId) {
+  const all = await listAllTransactionsByBook(bookId);
+  return all.filter((t) => t.recurringId === recurringId);
+}
+
+/**
+ * Tự động sinh các khoản định kỳ đến hạn cho tất cả các sổ (hoặc 1 sổ), ghi nhớ lastGenerated để không trùng.
+ */
+export async function processRecurringTransactions(upToDateKey, bookId = null) {
+  const db = await initDB();
+  const items = bookId
+    ? await db.getAllFromIndex('recurring', 'by_book', bookId)
+    : await db.getAll('recurring');
+
+  let createdCount = 0;
+  for (const item of items) {
+    const dueDates = getDueOccurrences(item, upToDateKey);
+    if (dueDates.length === 0) continue;
+
+    const tx = db.transaction(['transactions', 'recurring'], 'readwrite');
+    const txStore = tx.objectStore('transactions');
+    const now = Date.now();
+    for (const dateKey of dueDates) {
+      await txStore.put({
+        id: makeId(),
+        bookId: item.bookId,
+        kind: item.kind,
+        date: dateKey,
+        amount: item.amount,
+        catId: item.catId,
+        note: item.note || item.name || '',
+        createdAt: now,
+        updatedAt: now,
+        recurringId: item.id,
+      });
+      createdCount += 1;
+    }
+    const lastDate = dueDates[dueDates.length - 1];
+    await tx.objectStore('recurring').put({ ...item, lastGenerated: lastDate });
+    await tx.done;
+  }
+  return createdCount;
+}
+
+/**
+ * Xóa toàn bộ dữ liệu và khởi tạo lại sổ mặc định sạch.
+ */
+export async function clearAllData() {
+  const db = await initDB();
+  const tx = db.transaction(STORE_NAMES, 'readwrite');
+  for (const name of STORE_NAMES) {
+    await tx.objectStore(name).clear();
+  }
+  await tx.done;
+  await seedDefaultsIfNeeded(db);
+  await runDataMigrations(db, SCHEMA_VERSION, MIGRATIONS);
 }
 
 export async function getAllSettings() {

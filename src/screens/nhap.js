@@ -6,10 +6,10 @@ import {
   getActiveBookId,
   getAllSettings,
   getCategories,
+  getCategoryUsageCounts,
   getNoteSuggestions,
   getTransaction,
   listRecentTransactions,
-  setSetting,
   updateTransaction,
 } from '../lib/db.js';
 import {
@@ -111,13 +111,22 @@ export function renderNhap(root, params) {
   }
 
   async function refreshData() {
-    const [outCats, inCats, recent, suggestions] = await Promise.all([
+    const [outCats, inCats, recent, suggestions, usage] = await Promise.all([
       getCategories(state.bookId, 'out'),
       getCategories(state.bookId, 'in'),
       listRecentTransactions(state.bookId, 20),
       getNoteSuggestions(state.bookId, state.kind, 12),
+      state.settings?.categoryOrder === 'most_used'
+        ? getCategoryUsageCounts(state.bookId)
+        : Promise.resolve(null),
     ]);
-    state.categoriesByKind = { out: outCats, in: inCats };
+    const sortCats = (list) => {
+      if (!usage) return list;
+      return [...list].sort(
+        (a, b) => (usage.get(b.id) || 0) - (usage.get(a.id) || 0) || (a.order ?? 0) - (b.order ?? 0),
+      );
+    };
+    state.categoriesByKind = { out: sortCats(outCats), in: sortCats(inCats) };
     state.categoriesById = new Map([...outCats, ...inCats].map((c) => [c.id, c]));
     state.recent = recent;
     state.noteSuggestions = suggestions;
@@ -168,7 +177,6 @@ export function renderNhap(root, params) {
         ? S.input.submitExpense
         : S.input.submitIncome;
     const useCalc = Boolean(state.settings.useCalculatorKeyboard);
-    const continuous = Boolean(state.settings.continuousEntry);
 
     formRoot.classList.toggle('nhap--income', !isOut);
     formRoot.classList.toggle('nhap--calc-open', Boolean(calcPad?.isOpen()));
@@ -228,14 +236,6 @@ export function renderNhap(root, params) {
               aria-label="${amountLabel}"
             />
             <span class="amount-unit">${CURRENCY_SYMBOL}</span>
-            <button
-              type="button"
-              class="calc-toggle ${useCalc ? 'calc-toggle--on' : ''}"
-              data-action="toggle-calc"
-              aria-pressed="${useCalc}"
-              aria-label="${S.input.calcKeyboardToggle}"
-              title="${S.input.calcKeyboard}"
-            >${renderIconSvg('calc', 20)}</button>
           </div>
         </div>
       </section>
@@ -243,10 +243,6 @@ export function renderNhap(root, params) {
       <section class="cat-section" aria-label="${S.input.categoryLabel}">
         <div class="cat-section__head">
           <span class="cat-section__title">${S.input.categoryLabel}</span>
-          <label class="toggle-inline">
-            <input type="checkbox" id="nhap-continuous" ${continuous ? 'checked' : ''} />
-            <span>${S.input.continuousMode}</span>
-          </label>
         </div>
 
         <div class="cat-grid">
@@ -409,31 +405,6 @@ export function renderNhap(root, params) {
         syncSubmitButton();
       });
     }
-
-    // Nút bật/tắt bàn phím máy tính
-    formRoot.querySelector('[data-action="toggle-calc"]').addEventListener('click', async () => {
-      const next = !state.settings.useCalculatorKeyboard;
-      state.settings.useCalculatorKeyboard = next;
-      await setSetting('useCalculatorKeyboard', next);
-      if (!next) {
-        calcPad?.hide();
-      } else {
-        calcPad.setValue(state.amount);
-      }
-      render();
-      if (next) {
-        calcPad.show();
-        formRoot.classList.add('nhap--calc-open');
-      } else {
-        formRoot.querySelector('#nhap-amount')?.focus();
-      }
-    });
-
-    // Công tắc chế độ nhập liên tục
-    formRoot.querySelector('#nhap-continuous').addEventListener('change', async (e) => {
-      state.settings.continuousEntry = e.target.checked;
-      await setSetting('continuousEntry', e.target.checked);
-    });
 
     // Chọn danh mục
     formRoot.querySelectorAll('[data-cat-id]').forEach((btn) => {

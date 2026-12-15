@@ -84,7 +84,7 @@ export function renderLich(root, params) {
     searchBtn.id = 'btn-search';
     searchBtn.setAttribute('aria-label', S.calendar.search);
     searchBtn.innerHTML = renderIconSvg('search', 22);
-    searchBtn.addEventListener('click', () => showToast(S.calendar.searchSoon));
+    searchBtn.addEventListener('click', () => navigate('timkiem'));
     topbarActions.innerHTML = '';
     topbarActions.appendChild(searchBtn);
   }
