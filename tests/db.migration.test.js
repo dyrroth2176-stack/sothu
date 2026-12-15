@@ -46,7 +46,8 @@ describe('db.js & migration', () => {
     const outCats = cats.filter((c) => c.kind === 'out').sort((a, b) => a.order - b.order);
     const inCats = cats.filter((c) => c.kind === 'in').sort((a, b) => a.order - b.order);
 
-    expect(outCats.map((c) => c.name)).toEqual(S.defaultCategories.out);
+    expect(outCats.slice(0, S.defaultCategories.out.length).map((c) => c.name)).toEqual(S.defaultCategories.out);
+    expect(outCats.some((c) => c.name === S.goals.savingsCatName)).toBe(true);
     expect(inCats.map((c) => c.name)).toEqual(S.defaultCategories.in);
     expect(inCats[0].name).toBe('work');
 
@@ -78,7 +79,7 @@ describe('db.js & migration', () => {
     const txs = await db2.getAll('transactions');
 
     expect(books).toHaveLength(1);
-    expect(cats).toHaveLength(17);
+    expect(cats).toHaveLength(18); // 11 chi + Tiết kiệm + 6 thu
     expect(txs).toHaveLength(1);
     expect(txs[0].amount).toBe(45000);
     expect(txs[0].note).toBe('Cơm trưa');
@@ -86,7 +87,7 @@ describe('db.js & migration', () => {
     db2.close();
   });
 
-  it('migration nâng cấp từ v1 lên v2 bảo toàn toàn bộ dữ liệu cũ', async () => {
+  it('migration nâng cấp từ v1 lên v2 thêm danh mục Tiết kiệm và bảo toàn toàn bộ dữ liệu cũ', async () => {
     const name = uniqueDbName('sothu-migrate');
     const dbV1 = await openSothuDB({ name, version: 1, migrations: MIGRATIONS });
     const bookId = (await dbV1.get('meta', 'activeBookId')).value;
@@ -104,33 +105,20 @@ describe('db.js & migration', () => {
       createdAt: 2000,
       updatedAt: 2000,
     });
+    expect(await dbV1.getAll('categories')).toHaveLength(17);
     dbV1.close();
 
-    const migrationsV2 = {
-      ...MIGRATIONS,
-      2: {
-        upgrade(upgradeDb) {
-          if (!upgradeDb.objectStoreNames.contains('tags')) {
-            upgradeDb.createObjectStore('tags', { keyPath: 'id' });
-          }
-        },
-        async dataMigrate(db) {
-          await db.put('meta', { key: 'migratedToV2', value: true });
-        },
-      },
-    };
-
-    const dbV2 = await openSothuDB({ name, version: 2, migrations: migrationsV2 });
-    expect(dbV2.objectStoreNames.contains('tags')).toBe(true);
+    const dbV2 = await openSothuDB({ name, version: 2, migrations: MIGRATIONS });
     expect((await dbV2.get('meta', 'schemaVersion')).value).toBe(2);
-    expect((await dbV2.get('meta', 'migratedToV2')).value).toBe(true);
 
-    // Dữ liệu v1 vẫn còn nguyên vẹn
+    // Dữ liệu v1 vẫn còn nguyên vẹn và có thêm danh mục Tiết kiệm
     const keptTx = await dbV2.get('transactions', 'tx-keep-1');
     expect(keptTx).toBeDefined();
     expect(keptTx.amount).toBe(1300000);
     expect(keptTx.note).toBe('Chạy ca tối');
-    expect(await dbV2.getAll('categories')).toHaveLength(17);
+    const catsV2 = await dbV2.getAll('categories');
+    expect(catsV2).toHaveLength(18);
+    expect(catsV2.some((c) => c.name === 'Tiết kiệm' && c.systemKey === 'savings')).toBe(true);
 
     dbV2.close();
   });

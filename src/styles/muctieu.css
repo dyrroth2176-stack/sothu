@@ -1,0 +1,229 @@
+/* Màn hình Mục tiêu tiết kiệm, Quỹ riêng, Nhập nhanh work & Thống kê (Mốc 7) */
+
+.muctieu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.goal-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.goal-card__title {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.goal-card__pct {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.goal-card__sub {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.goal-forecast {
+  font-size: 13px;
+  color: var(--income);
+  font-weight: 600;
+}
+
+.goal-presets-edit {
+  display: flex;
+  gap: 6px;
+}
+
+/* Thẻ Hôm nay tích hợp trên đầu tab Kế hoạch */
+.today-fin {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.today-fin__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.today-fin__goal {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.today-fin__more {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.today-fin__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.quick-work-btn {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--income);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-work-btn--main {
+  border-color: var(--income);
+  background: color-mix(in srgb, var(--income) 16%, var(--surface-2));
+}
+
+.quick-work-btn:active {
+  opacity: .78;
+}
+
+/* Quỹ riêng */
+.funds-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.funds-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fund-name-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fund-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fund-suggest {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.fund-modal-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fund-modal-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* Thống kê bổ sung */
+.stat-kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-kpi {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stat-kpi__label {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.stat-kpi__val {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.stat-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.wd-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wd-bar-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 50px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.wd-bar-row__label {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.wd-bar-row__track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.wd-bar-row__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--income);
+}
+
+.wd-bar-row__val {
+  text-align: right;
+  font-weight: 600;
+}

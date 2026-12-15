@@ -7,6 +7,7 @@ import './styles/ngansach.css';
 import './styles/danhmuc.css';
 import './styles/khac.css';
 import './styles/kehoach.css';
+import './styles/muctieu.css';
 import { S } from './lib/strings.js';
 import { getAllSettings, initDB, processRecurringTransactions } from './lib/db.js';
 import { getDefaultDate } from './lib/dates.js';
@@ -24,6 +25,7 @@ import { renderNgansach } from './screens/ngansach.js';
 import { renderDanhmuc } from './screens/danhmuc.js';
 import { renderTimkiem } from './screens/timkiem.js';
 import { renderDinhki } from './screens/dinhki.js';
+import { renderMuctieu } from './screens/muctieu.js';
 import { renderKhac } from './screens/khac.js';
 import { initUpdates } from './lib/update.js';
 
@@ -40,6 +42,7 @@ const SCREENS = {
   danhmuc: renderDanhmuc,
   timkiem: renderTimkiem,
   dinhki: renderDinhki,
+  muctieu: renderMuctieu,
   khac: renderKhac,
 };
 
@@ -50,6 +53,7 @@ function routeTitle(route) {
   if (route === 'danhmuc') return S.categoryMgr.title;
   if (route === 'timkiem') return S.search.titleAll;
   if (route === 'dinhki') return S.recurring.title;
+  if (route === 'muctieu') return S.goals.title;
   return S.tabs[route] || S.appName;
 }
 

@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 0.8.0 — Mốc 7: Mục tiêu tiết kiệm, Nhập nhanh work, Quỹ riêng & Thống kê
+- **Màn "Hôm nay"** ở trang đầu tab Kế hoạch (`#kehoach`): hiển thị thanh tiến độ mục tiêu ngày (`Hôm nay: … / 300k`), thu/chi hôm nay, nút **`+ work`** nhập thu nhanh 1 chạm và các nút nhanh tuỳ chỉnh **`+50k`**, **`+100k`**, cùng lối vào màn **Mục tiêu & Quỹ (`#muctieu`)**.
+- **Mục tiêu ngày & tháng (`src/lib/goals.js`, `src/screens/muctieu.js`)**: mục tiêu ngày mặc định `300.000₫` với công thức chọn được (mặc định chỉ tính thu danh mục `work`), mục tiêu tháng (`= ngày × số ngày`), đã gom / còn thiếu và dự báo theo tốc độ hiện tại; cài đặt **giờ chốt ngày** (`05:00`, ca đêm) ở cả `#muctieu` và `#khac`.
+- **Quỹ riêng (`funds`)**: tạo/sửa/xóa quỹ với số tiền cần và hạn chót; hiển thị %, số ngày còn lại, gợi ý số tiền cần gom mỗi ngày; nút **Nạp quỹ** tự tạo khoản chi danh mục `"Tiết kiệm"` gắn `fundId`.
+- **Migration `SCHEMA_VERSION` 1 → 2 (`src/lib/db.js`)**: tự bổ sung danh mục chi `"Tiết kiệm"` cho mọi sổ hiện có mà không ảnh hưởng dữ liệu cũ.
+- **Thống kê bổ sung (5.4)**: ngày kiếm nhiều nhất, số ngày đạt mục tiêu trong tháng, biểu đồ trung bình thu theo thứ trong tuần (`T2..CN`).
+- Test Vitest cho giờ chốt 05:00 (`02:00` ngày 16 → ngày 15), mục tiêu ngày/tháng, nạp quỹ gắn `fundId`, thống kê và migration 1 → 2 (`tests/goals.test.js`, `tests/db.migration.test.js`).
+
 ## 0.7.0 — Mốc 6: Kế hoạch & Nhắc việc
 - Tab **Kế hoạch (`#kehoach`)**: 4 góc nhìn `Hôm nay | Sắp tới | Tất cả | Đã xong`, ô tìm kiếm và lọc theo nhãn (mặc định `gym`, `học`, `nộp báo cáo`, `ứng tuyển`, `khác` + tự thêm nhãn).
 - **Công việc (tasks)** dùng chung cho mọi sổ: tiêu đề, ghi chú, ngày, giờ, thời lượng, cả ngày, nhãn, ưu tiên, lặp lại (không / hằng ngày / hằng tuần chọn thứ / hằng tháng / mỗi N ngày), nhiều mốc nhắc trước; hoàn thành **từng lần** qua `doneDates`; nhãn đỏ `"Quá hạn"`.

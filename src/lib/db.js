@@ -5,7 +5,7 @@ import { isValidDateKey } from './dates.js';
 import { getDueOccurrences } from './recurrence.js';
 
 export const DB_NAME = 'sothu';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const STORE_NAMES = [
   'meta',
@@ -65,6 +65,7 @@ export const DEFAULT_SETTINGS = {
   dailyReminderTime: '21:00',
   pinHash: '',
   taskLabels: ['gym', 'học', 'nộp báo cáo', 'ứng tuyển', 'khác'],
+  quickWorkPresets: [50000, 100000],
 };
 
 function makeId() {
@@ -151,6 +152,35 @@ export const MIGRATIONS = {
       if (!db.objectStoreNames.contains('settings')) {
         db.createObjectStore('settings', { keyPath: 'key' });
       }
+    },
+  },
+  2: {
+    // Mốc 7: bổ sung danh mục chi "Tiết kiệm" cho mọi sổ chưa có để liên kết nạp quỹ (fundId).
+    async dataMigrate(db) {
+      const books = await db.getAll('books');
+      const allCats = await db.getAll('categories');
+      const tx = db.transaction('categories', 'readwrite');
+      for (const book of books) {
+        const bookOutCats = allCats.filter((c) => c.bookId === book.id && c.kind === 'out');
+        const hasSavings = bookOutCats.some(
+          (c) => c.systemKey === 'savings' || c.name === S.goals.savingsCatName,
+        );
+        if (!hasSavings) {
+          const maxOrder = bookOutCats.reduce((m, c) => Math.max(m, c.order ?? 0), -1);
+          await tx.store.put({
+            id: makeId(),
+            bookId: book.id,
+            kind: 'out',
+            name: S.goals.savingsCatName,
+            icon: 'piggy',
+            color: '#38d39f',
+            systemKey: 'savings',
+            order: maxOrder + 1,
+            archived: false,
+          });
+        }
+      }
+      await tx.done;
     },
   },
 };
@@ -497,6 +527,101 @@ export async function deleteTask(id) {
   await db.delete('tasks', id);
 }
 
+export async function ensureSavingsCategory(bookId) {
+  const activeBook = bookId || (await getActiveBookId());
+  const outCats = await getCategories(activeBook, 'out');
+  const existing = outCats.find(
+    (c) => c.systemKey === 'savings' || c.name === S.goals.savingsCatName,
+  );
+  if (existing) return existing;
+  const db = await initDB();
+  const maxOrder = outCats.reduce((m, c) => Math.max(m, c.order ?? 0), -1);
+  const created = {
+    id: makeId(),
+    bookId: activeBook,
+    kind: 'out',
+    name: S.goals.savingsCatName,
+    icon: 'piggy',
+    color: '#38d39f',
+    systemKey: 'savings',
+    order: maxOrder + 1,
+    archived: false,
+  };
+  await db.put('categories', created);
+  return created;
+}
+
+export async function listFunds(bookId) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const rows = await db.getAllFromIndex('funds', 'by_book', activeBook);
+  return rows.sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
+}
+
+export async function saveFund({ id, bookId, name, target, deadline = null }) {
+  const cleanName = String(name || '').trim();
+  if (!cleanName) throw new Error('Tên quỹ không được để trống.');
+  if (!Number.isInteger(target) || target <= 0) throw new Error('Số tiền mục tiêu phải lớn hơn 0.');
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const existing = id ? await db.get('funds', id) : null;
+  const record = {
+    id: existing?.id || id || makeId(),
+    bookId: activeBook,
+    name: cleanName,
+    target,
+    deadline: deadline && isValidDateKey(deadline) ? deadline : null,
+    contributions: existing?.contributions || [],
+    createdAt: existing?.createdAt || Date.now(),
+  };
+  await db.put('funds', record);
+  return record;
+}
+
+export async function deleteFund(id) {
+  const db = await initDB();
+  await db.delete('funds', id);
+}
+
+/**
+ * Nạp quỹ riêng = tạo 1 khoản chi danh mục "Tiết kiệm" gắn fundId + ghi nhận vào fund.contributions.
+ */
+export async function contributeToFund({ bookId, fundId, amount, date, note = '' }) {
+  if (!Number.isInteger(amount) || amount <= 0) throw new Error('Số tiền nạp phải lớn hơn 0.');
+  if (!isValidDateKey(date)) throw new Error('Ngày nạp quỹ không hợp lệ.');
+
+  const activeBook = bookId || (await getActiveBookId());
+  const savingsCat = await ensureSavingsCategory(activeBook);
+  const db = await initDB();
+  const fund = await db.get('funds', fundId);
+  if (!fund) throw new Error('Không tìm thấy quỹ.');
+
+  const now = Date.now();
+  const txRecord = {
+    id: makeId(),
+    bookId: activeBook,
+    kind: 'out',
+    date,
+    amount,
+    catId: savingsCat.id,
+    note: String(note || fund.name).trim(),
+    fundId: fund.id,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const updatedFund = {
+    ...fund,
+    contributions: [...(fund.contributions || []), { date, amount, note: txRecord.note, txId: txRecord.id }],
+  };
+
+  const tx = db.transaction(['transactions', 'funds'], 'readwrite');
+  await tx.objectStore('transactions').put(txRecord);
+  await tx.objectStore('funds').put(updatedFund);
+  await tx.done;
+
+  return { fund: updatedFund, transaction: txRecord };
+}
+
 /**
  * Xóa toàn bộ dữ liệu và khởi tạo lại sổ mặc định sạch.
  */
@@ -722,7 +847,7 @@ function validateTxPayload({ kind, date, amount, catId }) {
   }
 }
 
-export async function addTransaction({ bookId, kind, date, amount, catId, note = '', recurringId }) {
+export async function addTransaction({ bookId, kind, date, amount, catId, note = '', recurringId, fundId }) {
   validateTxPayload({ kind, date, amount, catId });
   const db = await initDB();
   const activeBook = bookId || (await getActiveBookId());
@@ -738,6 +863,7 @@ export async function addTransaction({ bookId, kind, date, amount, catId, note =
     createdAt: now,
     updatedAt: now,
     ...(recurringId ? { recurringId } : {}),
+    ...(fundId ? { fundId } : {}),
   };
   await db.put('transactions', txRecord);
   return txRecord;

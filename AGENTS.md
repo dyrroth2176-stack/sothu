@@ -10,7 +10,8 @@
 - **Mốc 4 — Ngân sách + Quản lý danh mục: XONG** (v0.5.0). Tab Ngân sách (tiến độ, vượt 100% cảnh báo, kế thừa tháng trước, công tắc chưa đặt ngân sách), Quản lý danh mục (`#danhmuc`, kéo thả `≡` pointer events, 20 icon + 5×4 màu, xóa có chuyển khoản), nối ô "Chỉnh sửa" ở màn Nhập vào.
 - **Mốc 5 — Cài đặt + Tìm kiếm + Định kì + Nhiều sổ + Theme + Sao lưu: XONG** (v0.6.0). Đủ mục 4.6–4.8, chuyển 2 công tắc sang Khác, khóa PIN SHA-256, 6 theme, nhiều sổ, sao lưu/khôi phục JSON + CSV BOM, tìm kiếm `#timkiem`, định kì `#dinhki` + `recurrence.js`.
 - **Mốc 6 — Kế hoạch & nhắc việc: XONG** (v0.7.0). Tab Kế hoạch (`#kehoach`), lặp từng lần (`doneDates`), thêm nhanh NLP, nhắc việc 30s + bỏ lỡ, xuất `.ics` + Google Calendar, chấm việc & "Việc trong ngày" trên Lịch.
-- **Việc tiếp theo: Mốc 7 — Mục tiêu, nhập nhanh, thống kê.**
+- **Mốc 7 — Mục tiêu, nhập nhanh, thống kê: XONG** (v0.8.0). Màn "Hôm nay" trên Kế hoạch (`+ work`, `+50k`, `+100k`), màn `#muctieu` (mục tiêu ngày/tháng, dự báo, quỹ riêng nạp tạo chi `"Tiết kiệm"` gắn `fundId`, thống kê theo thứ), migration `SCHEMA_VERSION` 1 → 2.
+- **Việc tiếp theo: Mốc 8 — Hoàn thiện (v1.0.0).**
 
 ## Ảnh tham chiếu
 Thư mục `reference/` (ảnh chụp app gốc) **không đưa lên GitHub** (repo công khai, có trong `.gitignore`). Người dùng tự chép vào `reference/` ở bản clone trên máy.
@@ -72,13 +73,15 @@ src/lib/notify.js        nhắc ghi chép hàng ngày (registration.showNotifica
 src/lib/tasks.js         lặp công việc, doneDates, parser thêm nhanh, nhắc việc
 src/lib/ics.js           xuất file .ics (RRULE, VALARM, CRLF, TZID) & link Google Calendar
 src/lib/taskReminders.js hẹn giờ 30s nhắc việc khi app mở + banner bỏ lỡ
+src/lib/goals.js         tính mục tiêu ngày/tháng, dự báo, quỹ riêng, thống kê theo thứ
 src/lib/strings.js       chuỗi tiếng Việt
 src/lib/update.js        cơ chế cập nhật
 src/charts/              donut.js, bars.js, line.js (SVG thuần)
 src/ui/tabbar.js, toast.js, icons.js, modal.js, datepicker.js, monthpicker.js, calc.js, pinlock.js
 src/screens/nhap.js      Nhập vào (form, bàn phím máy tính, sửa/xóa, các khoản gần đây)
 src/screens/lich.js      Lịch (thanh tháng, hộp tổng, lưới tháng vuốt chuyển, danh sách ngày + việc)
-src/screens/kehoach.js   Kế hoạch & nhắc việc (Hôm nay/Sắp tới/Tất cả/Đã xong, thêm nhanh, .ics)
+src/screens/kehoach.js   Kế hoạch & nhắc việc + thẻ Hôm nay (+ work, +50k, +100k)
+src/screens/muctieu.js   Mục tiêu tiết kiệm, quỹ riêng, thống kê bổ sung
 src/screens/baocao.js    Báo cáo (Hàng tháng, Hàng năm, Trong năm, Toàn kì, Số dư)
 src/screens/ngansach.js  Ngân sách và Cài đặt ngân sách
 src/screens/danhmuc.js   Quản lý danh mục (kéo thả, tạo/sửa/xóa chuyển khoản)
@@ -87,7 +90,7 @@ src/screens/dinhki.js    Chi phí cố định & thu nhập định kì
 src/screens/khac.js      Khác (Nhiều sổ, Cài đặt cơ bản, 6 Theme, Báo cáo, Sao lưu/CSV, Giới thiệu)
 src/styles/theme.css     6 chủ đề màu qua data-theme
 src/styles/base.css
-src/styles/nhap.css, lich.css, baocao.css, ngansach.css, danhmuc.css, khac.css, kehoach.css
-tests/                   test Vitest: money, dates, calc, db.migration, reports, budgets, recurrence, backup, tasks.ics
+src/styles/nhap.css, lich.css, baocao.css, ngansach.css, danhmuc.css, khac.css, kehoach.css, muctieu.css
+tests/                   test Vitest: money, dates, calc, db.migration, reports, budgets, recurrence, backup, tasks.ics, goals
 scripts/make-icons.mjs   vẽ icon PNG không cần thư viện
 ```

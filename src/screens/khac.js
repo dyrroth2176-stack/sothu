@@ -138,8 +138,13 @@ export function renderKhac(root) {
 
       <section class="group">
         <h2 class="group__title">${S.settings.basicGroup}</h2>
+        <a class="row row--link" href="#muctieu"><span>${S.goals.title}</span><span class="row__value">›</span></a>
         <a class="row row--link" href="#dinhki"><span>${S.settings.recurringLink}</span><span class="row__value">›</span></a>
         <a class="row row--link" href="#danhmuc?returnHash=%23khac"><span>${S.categoryMgr.title}</span><span class="row__value">›</span></a>
+        <div class="row">
+          <label for="st-day-cutoff">${S.goals.dayCutoffLabel}</label>
+          <input id="st-day-cutoff" class="set-time" type="time" data-setting-str="dayCutoff" value="${st.dayCutoff || '05:00'}" />
+        </div>
         <button type="button" class="row row--link" data-action="initial-balance">
           <span>${S.settings.initialBalance}</span>
           <span class="row__value">${formatMoney(state.initialBalance, { sep: s })}</span>

@@ -1,15 +1,21 @@
 // Màn hình Kế hoạch & Nhắc việc (Mốc 6: mục 5.1 đặc tả).
 import { S } from '../lib/strings.js';
 import {
+  addTransaction,
   deleteTask,
+  getActiveBookId,
   getAllSettings,
+  getCategories,
   getTask,
+  getTransactionsByDateRange,
   listTasks,
   saveTask,
   setSetting,
   toggleTaskDoneDate,
 } from '../lib/db.js';
-import { addDays, formatShortDateWithWeekday, toDateKey } from '../lib/dates.js';
+import { addDays, formatShortDateWithWeekday, getDefaultDate, toDateKey } from '../lib/dates.js';
+import { formatCompactMoney, formatMoney, parseMoney } from '../lib/money.js';
+import { computeDailyGoalProgress, findWorkCategoryIds } from '../lib/goals.js';
 import {
   DEFAULT_TASK_LABELS,
   getOverdueInstances,
@@ -43,6 +49,12 @@ export function renderKehoach(root, params) {
   let destroyed = false;
 
   const state = {
+    bookId: null,
+    settings: null,
+    workCatId: null,
+    workCatIds: new Set(),
+    todayTxs: [],
+    workDateKey: toDateKey(new Date()),
     todayKey: toDateKey(new Date()),
     view: 'today', // today | upcoming | all | done
     query: '',
@@ -64,9 +76,26 @@ export function renderKehoach(root, params) {
   }
 
   async function loadTasks() {
-    const [tasks, settings] = await Promise.all([listTasks(), getAllSettings()]);
+    const [bookId, tasks, settings] = await Promise.all([
+      getActiveBookId(),
+      listTasks(),
+      getAllSettings(),
+    ]);
     if (destroyed) return;
+    state.bookId = bookId;
+    state.settings = settings;
+    state.workDateKey = getDefaultDate(new Date(), settings.dayCutoff);
     state.tasks = tasks;
+
+    const [cats, todayTxs] = await Promise.all([
+      getCategories(bookId),
+      getTransactionsByDateRange(bookId, state.workDateKey, state.workDateKey),
+    ]);
+    if (destroyed) return;
+    state.workCatIds = findWorkCategoryIds(cats);
+    state.workCatId = [...state.workCatIds][0] || null;
+    state.todayTxs = todayTxs;
+
     const savedLabels = Array.isArray(settings.taskLabels) ? settings.taskLabels : DEFAULT_TASK_LABELS;
     const merged = new Set([...DEFAULT_TASK_LABELS, ...savedLabels]);
     for (const t of tasks) {
@@ -74,6 +103,88 @@ export function renderKehoach(root, params) {
     }
     state.availableLabels = [...merged];
     render();
+  }
+
+  async function addQuickWorkIncome(amount) {
+    if (!state.workCatId) {
+      showToast(S.goals.noWorkCategory);
+      return;
+    }
+    if (!Number.isInteger(amount) || amount <= 0) {
+      showToast(S.input.invalidAmount);
+      return;
+    }
+    await addTransaction({
+      bookId: state.bookId,
+      kind: 'in',
+      date: state.workDateKey,
+      amount,
+      catId: state.workCatId,
+      note: '',
+    });
+    const sep = state.settings?.currencySeparator || '.';
+    showToast(S.goals.quickWorkSaved(formatMoney(amount, { sep })));
+    await loadTasks();
+  }
+
+  function openQuickWorkPrompt() {
+    const html = `
+      <h2 class="modal__title">${S.goals.quickWorkPrompt}</h2>
+      <input id="qw-amount" class="dp__manual-input" type="text" inputmode="numeric" placeholder="0" autocomplete="off" />
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" data-qw="cancel">${S.common.cancel}</button>
+        <button type="button" class="btn btn--primary" data-qw="ok">${S.common.ok}</button>
+      </div>
+    `;
+    const { dialog, close } = openModal({ ariaLabel: S.goals.quickWorkPrompt, content: html });
+    const inp = dialog.querySelector('#qw-amount');
+    inp.focus();
+    const submit = async () => {
+      const val = parseMoney(inp.value);
+      if (val <= 0) {
+        showToast(S.input.invalidAmount);
+        return;
+      }
+      close();
+      await addQuickWorkIncome(val);
+    };
+    dialog.querySelector('[data-qw="cancel"]').addEventListener('click', () => close());
+    dialog.querySelector('[data-qw="ok"]').addEventListener('click', submit);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  }
+
+  function renderTodayFinanceHtml() {
+    if (state.view !== 'today' || !state.settings) return '';
+    const sep = state.settings.currencySeparator || '.';
+    const daily = computeDailyGoalProgress({
+      transactions: state.todayTxs,
+      workCatIds: state.workCatIds,
+      dateKey: state.workDateKey,
+      dailyGoal: Number(state.settings.dailyGoal) || 300000,
+      mode: state.settings.dailyGoalMode || 'work',
+    });
+    const presets = Array.isArray(state.settings.quickWorkPresets) && state.settings.quickWorkPresets.length >= 2
+      ? state.settings.quickWorkPresets
+      : [50000, 100000];
+
+    return `
+      <section class="today-fin">
+        <div class="today-fin__top">
+          <span class="today-fin__goal">${S.goals.todaySummary(formatCompactMoney(daily.achieved), formatCompactMoney(daily.target))}</span>
+          <a class="today-fin__more" href="#muctieu">${S.goals.moreGoalsBtn}</a>
+        </div>
+        <div class="bg-bar bg-bar--sm"><div class="bg-bar__fill" style="width:${Math.min(100, daily.percent)}%"></div></div>
+        <div class="bg-meta-row">
+          <span>${S.goals.todayIncome}: <strong class="rep-val--in">${formatMoney(daily.todayIncome, { sep })}</strong></span>
+          <span>${S.goals.todayExpense}: <strong class="rep-val--out">${formatMoney(daily.todayExpense, { sep })}</strong></span>
+        </div>
+        <div class="today-fin__actions">
+          <button type="button" class="quick-work-btn quick-work-btn--main" data-qw-open>${S.goals.quickWorkBtn}</button>
+          <button type="button" class="quick-work-btn" data-qw-preset="${presets[0]}">+${formatCompactMoney(presets[0])}</button>
+          <button type="button" class="quick-work-btn" data-qw-preset="${presets[1]}">+${formatCompactMoney(presets[1])}</button>
+        </div>
+      </section>
+    `;
   }
 
   function matchesFilter(task) {
@@ -227,7 +338,7 @@ export function renderKehoach(root, params) {
     const groups = buildViewGroups();
 
     wrap.innerHTML = `
-      <div id="today-finance-slot"></div>
+      <div id="today-finance-slot">${renderTodayFinanceHtml()}</div>
 
       <div class="seg seg--4" role="tablist">
         <button type="button" role="tab" class="seg__btn ${state.view === 'today' ? 'seg__btn--active' : ''}" data-kh-view="today">${S.tasks.viewToday}</button>
@@ -341,6 +452,11 @@ export function renderKehoach(root, params) {
     });
 
     wrap.querySelector('#kh-fab').addEventListener('click', openQuickAddModal);
+
+    wrap.querySelector('[data-qw-open]')?.addEventListener('click', openQuickWorkPrompt);
+    wrap.querySelectorAll('[data-qw-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => addQuickWorkIncome(Number(btn.dataset.qwPreset)));
+    });
   }
 
   function buildTaskFromForm() {
