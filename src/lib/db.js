@@ -1,0 +1,400 @@
+// Lưu trữ dữ liệu bằng IndexedDB qua thư viện idb, có schemaVersion + migration.
+import { openDB } from 'idb';
+import { S } from './strings.js';
+import { isValidDateKey } from './dates.js';
+
+export const DB_NAME = 'sothu';
+export const SCHEMA_VERSION = 1;
+
+export const STORE_NAMES = [
+  'meta',
+  'books',
+  'categories',
+  'transactions',
+  'budgets',
+  'recurring',
+  'tasks',
+  'funds',
+  'settings',
+];
+
+// Danh mục mặc định đúng thứ tự mục 4.5 đặc tả (thu nhập: "work" đứng đầu).
+const OUT_CATEGORY_META = [
+  { icon: 'food', color: '#ff8c32' },
+  { icon: 'cart', color: '#f5c242' },
+  { icon: 'shirt', color: '#ec6ea8' },
+  { icon: 'sparkle', color: '#d96bff' },
+  { icon: 'users', color: '#4cc9f0' },
+  { icon: 'heartPulse', color: '#ff5c6c' },
+  { icon: 'book', color: '#5e8bff' },
+  { icon: 'bolt', color: '#ffd166' },
+  { icon: 'motorbike', color: '#38d39f' },
+  { icon: 'phone', color: '#7c83fd' },
+  { icon: 'home', color: '#ff7a59' },
+];
+
+const IN_CATEGORY_META = [
+  { icon: 'briefcase', color: '#4da3ff', systemKey: 'work' },
+  { icon: 'gift', color: '#38d39f' },
+  { icon: 'trophy', color: '#ffd166' },
+  { icon: 'coins', color: '#a78bfa' },
+  { icon: 'trendUp', color: '#34d399' },
+  { icon: 'wallet', color: '#60a5fa' },
+];
+
+export const DEFAULT_SETTINGS = {
+  theme: 'monotone-black',
+  firstDayOfWeek: 1, // Thứ hai
+  calendarAmount: 'both',
+  dayCutoff: '05:00',
+  dailyGoal: 300000,
+  dailyGoalMode: 'work',
+  monthStartDay: 1,
+  yearStartMonth: 1,
+  defaultInputKind: 'out',
+  continuousEntry: true,
+  useCalculatorKeyboard: true,
+  categoryOrder: 'custom',
+  startupTab: 'nhap',
+  currencySeparator: '.',
+};
+
+function makeId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  // Dự phòng hiếm khi môi trường cũ không có randomUUID
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+export function buildDefaultCategories(bookId) {
+  const outCats = S.defaultCategories.out.map((name, order) => ({
+    id: makeId(),
+    bookId,
+    kind: 'out',
+    name,
+    icon: OUT_CATEGORY_META[order].icon,
+    color: OUT_CATEGORY_META[order].color,
+    order,
+    archived: false,
+  }));
+
+  const inCats = S.defaultCategories.in.map((name, order) => ({
+    id: makeId(),
+    bookId,
+    kind: 'in',
+    name,
+    icon: IN_CATEGORY_META[order].icon,
+    color: IN_CATEGORY_META[order].color,
+    ...(IN_CATEGORY_META[order].systemKey ? { systemKey: IN_CATEGORY_META[order].systemKey } : {}),
+    order,
+    archived: false,
+  }));
+
+  return [...outCats, ...inCats];
+}
+
+/**
+ * Mỗi phiên bản schema có một hàm upgrade(db, tx) và (tuỳ chọn) dataMigrate(db).
+ * Không bao giờ xóa store hay dữ liệu cũ của người dùng.
+ */
+export const MIGRATIONS = {
+  1: {
+    upgrade(db) {
+      if (!db.objectStoreNames.contains('meta')) {
+        db.createObjectStore('meta', { keyPath: 'key' });
+      }
+      if (!db.objectStoreNames.contains('books')) {
+        db.createObjectStore('books', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('categories')) {
+        const s = db.createObjectStore('categories', { keyPath: 'id' });
+        s.createIndex('by_book', 'bookId');
+        s.createIndex('by_book_kind', ['bookId', 'kind']);
+      }
+      if (!db.objectStoreNames.contains('transactions')) {
+        const s = db.createObjectStore('transactions', { keyPath: 'id' });
+        s.createIndex('by_book', 'bookId');
+        s.createIndex('by_book_date', ['bookId', 'date']);
+        s.createIndex('by_book_cat', ['bookId', 'catId']);
+        s.createIndex('by_date', 'date');
+      }
+      if (!db.objectStoreNames.contains('budgets')) {
+        const s = db.createObjectStore('budgets', { keyPath: 'id' });
+        s.createIndex('by_book_month', ['bookId', 'month']);
+      }
+      if (!db.objectStoreNames.contains('recurring')) {
+        const s = db.createObjectStore('recurring', { keyPath: 'id' });
+        s.createIndex('by_book', 'bookId');
+      }
+      if (!db.objectStoreNames.contains('tasks')) {
+        // Việc dùng chung cho mọi sổ (không có bookId — AGENTS.md mục 9)
+        const s = db.createObjectStore('tasks', { keyPath: 'id' });
+        s.createIndex('by_date', 'date');
+      }
+      if (!db.objectStoreNames.contains('funds')) {
+        const s = db.createObjectStore('funds', { keyPath: 'id' });
+        s.createIndex('by_book', 'bookId');
+      }
+      if (!db.objectStoreNames.contains('settings')) {
+        db.createObjectStore('settings', { keyPath: 'key' });
+      }
+    },
+  },
+};
+
+/**
+ * Chạy các bước migration dữ liệu từ schemaVersion cũ lên targetVersion (không mất dữ liệu cũ).
+ */
+export async function runDataMigrations(db, targetVersion = SCHEMA_VERSION, migrations = MIGRATIONS) {
+  const currentMeta = await db.get('meta', 'schemaVersion');
+  const currentVersion = currentMeta ? Number(currentMeta.value) || 0 : 0;
+
+  for (let v = currentVersion + 1; v <= targetVersion; v++) {
+    const step = migrations[v];
+    if (step && typeof step.dataMigrate === 'function') {
+      await step.dataMigrate(db);
+    }
+  }
+
+  if (currentVersion < targetVersion) {
+    await db.put('meta', { key: 'schemaVersion', value: targetVersion });
+  }
+}
+
+async function seedDefaultsIfNeeded(db) {
+  const books = await db.getAll('books');
+  let activeBookId = (await db.get('meta', 'activeBookId'))?.value;
+
+  if (books.length === 0) {
+    const book = {
+      id: makeId(),
+      name: S.defaultBookName,
+      createdAt: Date.now(),
+      order: 0,
+    };
+    const defaultCats = buildDefaultCategories(book.id);
+    const tx = db.transaction(['books', 'categories', 'meta'], 'readwrite');
+    await tx.objectStore('books').put(book);
+    const catStore = tx.objectStore('categories');
+    for (const cat of defaultCats) {
+      await catStore.put(cat);
+    }
+    await tx.objectStore('meta').put({ key: 'activeBookId', value: book.id });
+    await tx.done;
+    activeBookId = book.id;
+  } else if (!activeBookId || !books.some((b) => b.id === activeBookId)) {
+    books.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    activeBookId = books[0].id;
+    await db.put('meta', { key: 'activeBookId', value: activeBookId });
+  }
+
+  // Bổ sung các khoá cài đặt mặc định còn thiếu (không ghi đè lựa chọn của người dùng).
+  const existingSettings = await db.getAll('settings');
+  const existingKeys = new Set(existingSettings.map((s) => s.key));
+  const missing = Object.entries(DEFAULT_SETTINGS).filter(([k]) => !existingKeys.has(k));
+  if (missing.length > 0) {
+    const tx = db.transaction('settings', 'readwrite');
+    for (const [key, value] of missing) {
+      await tx.store.put({ key, value });
+    }
+    await tx.done;
+  }
+}
+
+/**
+ * Mở DB (hỗ trợ truyền tên/phiên bản/migrations riêng khi viết test).
+ */
+export async function openSothuDB({
+  name = DB_NAME,
+  version = SCHEMA_VERSION,
+  migrations = MIGRATIONS,
+} = {}) {
+  const db = await openDB(name, version, {
+    upgrade(upgradeDb, oldVersion, newVersion, transaction) {
+      for (let v = oldVersion + 1; v <= newVersion; v++) {
+        const step = migrations[v];
+        if (step && typeof step.upgrade === 'function') {
+          step.upgrade(upgradeDb, transaction, oldVersion, newVersion);
+        }
+      }
+    },
+  });
+
+  await seedDefaultsIfNeeded(db);
+  await runDataMigrations(db, version, migrations);
+  return db;
+}
+
+let dbPromise = null;
+
+export function initDB() {
+  if (!dbPromise) {
+    dbPromise = openSothuDB().catch((err) => {
+      dbPromise = null;
+      throw err;
+    });
+  }
+  return dbPromise;
+}
+
+export async function closeDB() {
+  if (dbPromise) {
+    const db = await dbPromise;
+    db.close();
+    dbPromise = null;
+  }
+}
+
+export async function getMeta(key) {
+  const db = await initDB();
+  const row = await db.get('meta', key);
+  return row ? row.value : undefined;
+}
+
+export async function getActiveBookId() {
+  const db = await initDB();
+  const row = await db.get('meta', 'activeBookId');
+  return row?.value;
+}
+
+export async function getAllSettings() {
+  const db = await initDB();
+  const rows = await db.getAll('settings');
+  const map = { ...DEFAULT_SETTINGS };
+  for (const row of rows) map[row.key] = row.value;
+  return map;
+}
+
+export async function getSetting(key, fallback = DEFAULT_SETTINGS[key]) {
+  const db = await initDB();
+  const row = await db.get('settings', key);
+  return row !== undefined ? row.value : fallback;
+}
+
+export async function setSetting(key, value) {
+  const db = await initDB();
+  await db.put('settings', { key, value });
+}
+
+export async function getCategories(bookId, kind) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const rows = kind
+    ? await db.getAllFromIndex('categories', 'by_book_kind', [activeBook, kind])
+    : await db.getAllFromIndex('categories', 'by_book', activeBook);
+  return rows
+    .filter((c) => !c.archived)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+function validateTxPayload({ kind, date, amount, catId }) {
+  if (kind !== 'out' && kind !== 'in') {
+    throw new Error(`Loại giao dịch không hợp lệ: ${kind}`);
+  }
+  if (!isValidDateKey(date)) {
+    throw new Error(`Ngày giao dịch không hợp lệ: ${date}`);
+  }
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new Error(`Số tiền phải là số nguyên dương: ${amount}`);
+  }
+  if (!catId || typeof catId !== 'string') {
+    throw new Error('Thiếu danh mục giao dịch.');
+  }
+}
+
+export async function addTransaction({ bookId, kind, date, amount, catId, note = '', recurringId }) {
+  validateTxPayload({ kind, date, amount, catId });
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const now = Date.now();
+  const txRecord = {
+    id: makeId(),
+    bookId: activeBook,
+    kind,
+    date,
+    amount,
+    catId,
+    note: String(note || '').trim(),
+    createdAt: now,
+    updatedAt: now,
+    ...(recurringId ? { recurringId } : {}),
+  };
+  await db.put('transactions', txRecord);
+  return txRecord;
+}
+
+export async function updateTransaction(id, patch) {
+  const db = await initDB();
+  const existing = await db.get('transactions', id);
+  if (!existing) throw new Error(`Không tìm thấy giao dịch: ${id}`);
+
+  const next = {
+    ...existing,
+    kind: patch.kind ?? existing.kind,
+    date: patch.date ?? existing.date,
+    amount: patch.amount ?? existing.amount,
+    catId: patch.catId ?? existing.catId,
+    note: patch.note !== undefined ? String(patch.note).trim() : existing.note,
+    updatedAt: Date.now(),
+  };
+  validateTxPayload(next);
+  await db.put('transactions', next);
+  return next;
+}
+
+export async function deleteTransaction(id) {
+  const db = await initDB();
+  await db.delete('transactions', id);
+}
+
+export async function getTransaction(id) {
+  const db = await initDB();
+  return db.get('transactions', id);
+}
+
+/**
+ * Lấy danh sách các khoản gần đây của sổ đang chọn (mới nhất theo ngày, rồi theo thời điểm tạo).
+ */
+export async function listRecentTransactions(bookId, limit = 20) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const all = await db.getAllFromIndex('transactions', 'by_book', activeBook);
+  all.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (b.createdAt ?? 0) - (a.createdAt ?? 0);
+  });
+  return limit > 0 ? all.slice(0, limit) : all;
+}
+
+/**
+ * Gợi ý ghi chú từ lịch sử giao dịch (ưu tiên mới dùng và dùng nhiều).
+ */
+export async function getNoteSuggestions(bookId, kind, limit = 12) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const all = await db.getAllFromIndex('transactions', 'by_book', activeBook);
+  const stats = new Map();
+
+  for (const tx of all) {
+    if (kind && tx.kind !== kind) continue;
+    const note = (tx.note || '').trim();
+    if (!note) continue;
+    const prev = stats.get(note);
+    if (!prev) {
+      stats.set(note, { note, count: 1, lastUsed: tx.updatedAt || tx.createdAt || 0 });
+    } else {
+      prev.count += 1;
+      prev.lastUsed = Math.max(prev.lastUsed, tx.updatedAt || tx.createdAt || 0);
+    }
+  }
+
+  return [...stats.values()]
+    .sort((a, b) => b.lastUsed - a.lastUsed || b.count - a.count)
+    .slice(0, limit)
+    .map((item) => item.note);
+}

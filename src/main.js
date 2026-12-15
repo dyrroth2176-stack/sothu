@@ -1,8 +1,11 @@
 import './styles/theme.css';
 import './styles/base.css';
+import './styles/nhap.css';
 import { S } from './lib/strings.js';
-import { currentRoute, onRouteChange } from './router.js';
+import { initDB } from './lib/db.js';
+import { currentRoute, currentRouteParams, onRouteChange } from './router.js';
 import { renderTabbar, setActiveTab } from './ui/tabbar.js';
+import { renderNhap } from './screens/nhap.js';
 import { renderKhac } from './screens/khac.js';
 import { initUpdates } from './lib/update.js';
 
@@ -15,7 +18,7 @@ function placeholder(root) {
 }
 
 const SCREENS = {
-  nhap: placeholder,
+  nhap: renderNhap,
   lich: placeholder,
   kehoach: placeholder,
   baocao: placeholder,
@@ -23,14 +26,26 @@ const SCREENS = {
   khac: renderKhac,
 };
 
-function show(route) {
+let activeCleanup = null;
+
+function show(route, params) {
+  if (typeof activeCleanup === 'function') {
+    activeCleanup();
+    activeCleanup = null;
+  }
   title.textContent = route === 'khac' ? S.khac : S.tabs[route];
   setActiveTab(nav, route);
-  SCREENS[route](screen);
+  const cleanup = SCREENS[route](screen, params);
+  if (typeof cleanup === 'function') activeCleanup = cleanup;
   screen.scrollTop = 0;
 }
 
-renderTabbar(nav);
-show(currentRoute());
-onRouteChange(show);
-initUpdates();
+async function boot() {
+  renderTabbar(nav);
+  await initDB();
+  show(currentRoute(), currentRouteParams());
+  onRouteChange(show);
+  initUpdates();
+}
+
+boot();

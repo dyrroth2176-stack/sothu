@@ -4,7 +4,8 @@
 
 ## Trạng thái hiện tại
 - **Mốc 0 — Khung PWA: XONG** (v0.1.0). Vite + vite-plugin-pwa, thanh 5 tab, Khác → Giới thiệu, tự cập nhật, deploy GitHub Pages bằng Actions.
-- **Việc tiếp theo: Mốc 1 — Dữ liệu + Nhập vào.**
+- **Mốc 1 — Dữ liệu + Nhập vào: XONG** (v0.2.0). IndexedDB (`idb` + migration), danh mục mặc định, `money.js`/`dates.js`/`calc.js`, màn Nhập vào đầy đủ (hộp chọn ngày, bàn phím máy tính, lưới 4 cột, sửa/xóa có xác nhận, `data-dirty="true"`), test Vitest xanh.
+- **Việc tiếp theo: Mốc 2 — Lịch.**
 
 ## Ảnh tham chiếu
 Thư mục `reference/` (ảnh chụp app gốc) **không đưa lên GitHub** (repo công khai, có trong `.gitignore`). Người dùng tự chép vào `reference/` ở bản clone trên máy.
@@ -48,13 +49,20 @@ Xem mục 9 của đặc tả. Tóm tắt: chuỗi giao diện tiếng Việt đ
 ```
 index.html               khung HTML, topbar + #screen + tabbar + toast
 vite.config.js           PWA manifest, BASE_PATH, __APP_VERSION__
-src/main.js              khởi động, map route → màn hình
-src/router.js            hash router (#nhap, #lich, #kehoach, #baocao, #ngansach, #khac)
+src/main.js              khởi động DB, map route → màn hình
+src/router.js            hash router (#nhap, #lich, #kehoach, #baocao, #ngansach, #khac; hỗ trợ query ?edit=)
+src/lib/db.js            IndexedDB (idb), schemaVersion + migration, 9 store, CRUD + danh mục mặc định
+src/lib/money.js         định dạng & phân tích tiền (123.456₫)
+src/lib/dates.js         xử lý/định dạng ngày giờ địa phương, giờ chốt 05:00, kỳ tháng
+src/lib/calc.js          tính biểu thức cho bàn phím máy tính
 src/lib/strings.js       chuỗi tiếng Việt
 src/lib/update.js        cơ chế cập nhật
-src/ui/tabbar.js, toast.js
+src/ui/tabbar.js, toast.js, icons.js, modal.js, datepicker.js, calc.js
+src/screens/nhap.js      Nhập vào (form, bàn phím máy tính, sửa/xóa, các khoản gần đây)
 src/screens/khac.js      Khác (hiện mới có Giới thiệu)
 src/styles/theme.css     biến màu (theme Monotone Black)
 src/styles/base.css
+src/styles/nhap.css      kiểu cho màn Nhập vào, bàn phím máy tính, hộp chọn ngày, modal
+tests/                   test Vitest: money, dates, calc, db.migration
 scripts/make-icons.mjs   vẽ icon PNG không cần thư viện
 ```
