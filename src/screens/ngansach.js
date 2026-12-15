@@ -16,7 +16,7 @@ import {
   getPeriodForDate,
   shiftMonth,
 } from '../lib/dates.js';
-import { formatMoney, formatNumber } from '../lib/money.js';
+import { formatMoney } from '../lib/money.js';
 import { computeBudgetProgress } from '../lib/budgets.js';
 import { formatPercent } from '../lib/reports.js';
 import { renderIconSvg } from '../ui/icons.js';

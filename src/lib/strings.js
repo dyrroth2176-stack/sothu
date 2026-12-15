@@ -69,6 +69,9 @@ export const S = {
     balanceTitle: (y) => `Thay đổi số dư ${y}`,
     moreGroupTitle: 'Báo cáo',
     countItems: (n) => `${n} khoản`,
+    donutAria: 'Biểu đồ cơ cấu danh mục',
+    barsAria: 'Biểu đồ cột 12 tháng',
+    lineAria: 'Biểu đồ thay đổi số dư theo năm',
   },
 
   budget: {
@@ -247,6 +250,7 @@ export const S = {
     overdue: 'Quá hạn',
     empty: 'Chưa có công việc nào.',
     quickPlaceholder: 'Thêm nhanh: vd "gym 18h", "nộp báo cáo ngày mai 9h"',
+    quickHint: 'Ví dụ: gym 18h, nộp báo cáo ngày mai 9h',
     quickAddBtn: 'Thêm',
     fullFormBtn: 'Chi tiết',
     createTitle: 'Thêm việc mới',

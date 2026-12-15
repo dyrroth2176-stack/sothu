@@ -25,7 +25,6 @@ import {
 } from '../lib/tasks.js';
 import { buildGoogleCalendarUrl, buildTaskIcs } from '../lib/ics.js';
 import { triggerFileDownload } from '../lib/backup.js';
-import { renderIconSvg } from '../ui/icons.js';
 import { confirmDialog, openModal } from '../ui/modal.js';
 import { showToast } from '../ui/toast.js';
 
@@ -291,7 +290,7 @@ export function renderKehoach(root, params) {
     const html = `
       <h2 class="modal__title">${S.tasks.createTitle}</h2>
       <input id="qa-input" class="dp__manual-input" type="text" placeholder="${S.tasks.quickPlaceholder}" autocomplete="off" />
-      <p class="hint" style="padding:6px 0 0">Ví dụ: <code>gym 18h</code>, <code>nộp báo cáo ngày mai 9h</code></p>
+      <p class="hint" style="padding:6px 0 0">${S.tasks.quickHint}</p>
       <div class="modal__actions">
         <button type="button" class="btn btn--ghost" data-qa="full">${S.tasks.fullFormBtn}</button>
         <button type="button" class="btn btn--primary" data-qa="save">${S.tasks.quickAddBtn}</button>

@@ -1,5 +1,6 @@
 // Biểu đồ cột T1..T12 tự vẽ bằng SVG (Báo cáo trong năm, mục 4.3).
 import { formatCompactMoney } from '../lib/money.js';
+import { S } from '../lib/strings.js';
 
 function niceStep(range, ticks = 4) {
   if (range <= 0) return 1;
@@ -86,7 +87,7 @@ export function renderBarsSvg({ months, metric = 'expense' }) {
 
   return `
     <div class="chart-box">
-      <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Biểu đồ cột 12 tháng">
+      <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="${S.report.barsAria}">
         ${gridSvg.join('')}
         ${barsSvg}
       </svg>

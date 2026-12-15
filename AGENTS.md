@@ -11,7 +11,8 @@
 - **Mốc 5 — Cài đặt + Tìm kiếm + Định kì + Nhiều sổ + Theme + Sao lưu: XONG** (v0.6.0). Đủ mục 4.6–4.8, chuyển 2 công tắc sang Khác, khóa PIN SHA-256, 6 theme, nhiều sổ, sao lưu/khôi phục JSON + CSV BOM, tìm kiếm `#timkiem`, định kì `#dinhki` + `recurrence.js`.
 - **Mốc 6 — Kế hoạch & nhắc việc: XONG** (v0.7.0). Tab Kế hoạch (`#kehoach`), lặp từng lần (`doneDates`), thêm nhanh NLP, nhắc việc 30s + bỏ lỡ, xuất `.ics` + Google Calendar, chấm việc & "Việc trong ngày" trên Lịch.
 - **Mốc 7 — Mục tiêu, nhập nhanh, thống kê: XONG** (v0.8.0). Màn "Hôm nay" trên Kế hoạch (`+ work`, `+50k`, `+100k`), màn `#muctieu` (mục tiêu ngày/tháng, dự báo, quỹ riêng nạp tạo chi `"Tiết kiệm"` gắn `fundId`, thống kê theo thứ), migration `SCHEMA_VERSION` 1 → 2.
-- **Việc tiếp theo: Mốc 8 — Hoàn thiện (v1.0.0).**
+- **Mốc 8 — Hoàn thiện: XONG** (v1.0.0). Kiểm thử hiệu năng 5.000 khoản `< 300 ms`, tối ưu tương phản ngoài nắng & vùng chạm ≥ 44px, `aria-label` đầy đủ, xóa code thừa, nâng GitHub Actions hỗ trợ Node 24, kiểm tra bản build `vite preview` trên 360px–430px và precache offline.
+- **Trạng thái:** Đã hoàn thành toàn bộ lộ trình Mốc 0 → Mốc 8 (v1.0.0). Sẵn sàng kiểm thử thực tế trên Android.
 
 ## Ảnh tham chiếu
 Thư mục `reference/` (ảnh chụp app gốc) **không đưa lên GitHub** (repo công khai, có trong `.gitignore`). Người dùng tự chép vào `reference/` ở bản clone trên máy.
@@ -91,6 +92,7 @@ src/screens/khac.js      Khác (Nhiều sổ, Cài đặt cơ bản, 6 Theme, B�
 src/styles/theme.css     6 chủ đề màu qua data-theme
 src/styles/base.css
 src/styles/nhap.css, lich.css, baocao.css, ngansach.css, danhmuc.css, khac.css, kehoach.css, muctieu.css
-tests/                   test Vitest: money, dates, calc, db.migration, reports, budgets, recurrence, backup, tasks.ics, goals
+tests/                   test Vitest: money, dates, calc, db.migration, reports, budgets, recurrence, backup, tasks.ics, goals, perf
 scripts/make-icons.mjs   vẽ icon PNG không cần thư viện
+scripts/seed-5000.mjs    script dev sinh 5.000 khoản mẫu đo hiệu năng (không đưa vào dist/)
 ```

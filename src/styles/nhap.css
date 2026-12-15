@@ -256,24 +256,6 @@
   color: var(--text-dim);
 }
 
-.calc-toggle {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-2);
-  color: var(--text-dim);
-  cursor: pointer;
-}
-
-.calc-toggle--on {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 /* Lưới danh mục 4 cột */
 .cat-section {
   display: flex;
@@ -293,23 +275,6 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--text-dim);
-}
-
-.toggle-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--text-dim);
-  cursor: pointer;
-  user-select: none;
-}
-
-.toggle-inline input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
-  margin: 0;
 }
 
 .cat-grid {

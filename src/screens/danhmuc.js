@@ -292,6 +292,7 @@ export function renderDanhmuc(root, params) {
                 class="dm-icon-cell ${on ? 'dm-icon-cell--active' : ''}"
                 data-pick-icon="${icon}"
                 aria-pressed="${on}"
+                aria-label="${S.categoryMgr.iconLabel} ${icon}"
                 style="color:${on ? state.formColor : 'var(--text-dim)'}"
               >${renderIconSvg(icon, 24)}</button>
             `;

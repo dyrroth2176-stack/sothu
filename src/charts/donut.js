@@ -1,6 +1,7 @@
 // Biểu đồ Donut tự vẽ bằng SVG (mục 4.3 đặc tả).
 import { formatCompactMoney } from '../lib/money.js';
 import { formatPercent } from '../lib/reports.js';
+import { S } from '../lib/strings.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -125,7 +126,7 @@ export function renderDonutSvg({ items, total, emptyText = '' }) {
 
   return `
     <div class="donut-wrap">
-      <svg viewBox="0 0 340 212" class="donut-svg" role="img" aria-label="Biểu đồ cơ cấu danh mục">
+      <svg viewBox="0 0 340 212" class="donut-svg" role="img" aria-label="${S.report.donutAria}">
         ${shapes}
         <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">${escapeHtml(formatCompactMoney(total))}</text>
         ${labelSvg}

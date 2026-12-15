@@ -1,5 +1,6 @@
 // Biểu đồ đường/điểm thay đổi số dư theo năm tự vẽ bằng SVG (mục 4.3).
 import { formatCompactMoney } from '../lib/money.js';
+import { S } from '../lib/strings.js';
 
 function niceStep(range, ticks = 4) {
   if (range <= 0) return 1;
@@ -82,7 +83,7 @@ export function renderBalanceLineSvg({ months }) {
 
   return `
     <div class="chart-box">
-      <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="Biểu đồ thay đổi số dư theo năm">
+      <svg viewBox="0 0 ${width} ${height}" class="chart-svg" role="img" aria-label="${S.report.lineAria}">
         ${gridSvg.join('')}
         ${polyline}
         ${dots}

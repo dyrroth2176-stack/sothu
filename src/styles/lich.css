@@ -10,9 +10,9 @@
 /* Thanh chọn tháng */
 .cal-bar {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -22,8 +22,8 @@
 .cal-bar__step {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 9px;
   background: var(--surface-2);

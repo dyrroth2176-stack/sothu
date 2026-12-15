@@ -24,7 +24,6 @@ import { formatCompactMoney, formatMoney } from '../lib/money.js';
 import { navigate } from '../router.js';
 import { renderIconSvg } from '../ui/icons.js';
 import { openMonthPicker } from '../ui/monthpicker.js';
-import { showToast } from '../ui/toast.js';
 
 function escapeHtml(str) {
   return String(str ?? '')

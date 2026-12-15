@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 1.0.0 — Mốc 8: Hoàn thiện phát hành chính thức
+- **Hiệu năng 5.000 khoản**: bổ sung script dev `scripts/seed-5000.mjs` (không đóng gói vào `dist/`) và test hiệu năng `tests/perf.test.js` xác nhận truy vấn Lịch 1 tháng và tổng hợp Báo cáo năm/toàn kì + vẽ 3 biểu đồ SVG chạy `< 300 ms`.
+- **Trải nghiệm & trợ năng (360–430px)**: nâng độ tương phản chữ phụ (`--text-dim`) đọc rõ ngoài nắng, chuẩn hóa vùng chạm ≥ 44px cho các nút điều hướng/kéo thả, bổ sung `aria-label` cho nút biểu tượng và biểu đồ SVG.
+- **Dọn dẹp & kiểm soát chuỗi**: gom nốt chuỗi giao diện còn sót vào `src/lib/strings.js`, xóa import/CSS chết từ các mốc trước.
+- **CI/CD Node 24**: nâng `.github/workflows/deploy.yml` lên `actions/checkout@v5`, `actions/setup-node@v5` (`node-version: 24`), `actions/upload-pages-artifact@v4`, `actions/deploy-pages@v4`.
+- **Kiểm tra sản phẩm build (`vite preview`)**: xác nhận `dist/sw.js` precache đủ 15 tài nguyên chạy offline và toàn bộ 10 màn hình không lỗi console, không tràn ngang ở cả khổ 360px lẫn 430px.
+
 ## 0.8.0 — Mốc 7: Mục tiêu tiết kiệm, Nhập nhanh work, Quỹ riêng & Thống kê
 - **Màn "Hôm nay"** ở trang đầu tab Kế hoạch (`#kehoach`): hiển thị thanh tiến độ mục tiêu ngày (`Hôm nay: … / 300k`), thu/chi hôm nay, nút **`+ work`** nhập thu nhanh 1 chạm và các nút nhanh tuỳ chỉnh **`+50k`**, **`+100k`**, cùng lối vào màn **Mục tiêu & Quỹ (`#muctieu`)**.
 - **Mục tiêu ngày & tháng (`src/lib/goals.js`, `src/screens/muctieu.js`)**: mục tiêu ngày mặc định `300.000₫` với công thức chọn được (mặc định chỉ tính thu danh mục `work`), mục tiêu tháng (`= ngày × số ngày`), đã gom / còn thiếu và dự báo theo tốc độ hiện tại; cài đặt **giờ chốt ngày** (`05:00`, ca đêm) ở cả `#muctieu` và `#khac`.
