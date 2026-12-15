@@ -148,6 +148,58 @@ export function getPeriodForDate(dateKey, startDay = 1) {
 }
 
 /**
+ * Trả về danh sách 12 kỳ tháng trong năm tài chính (tôn trọng yearStartMonth 1..12 và monthStartDay 1..28).
+ */
+export function getYearPeriods(year, yearStartMonth = 1, monthStartDay = 1) {
+  const ysm = Math.max(1, Math.min(12, Math.trunc(Number(yearStartMonth) || 1)));
+  const periods = [];
+  for (let i = 0; i < 12; i++) {
+    const shifted = shiftMonth(year, ysm, i);
+    const { start, end } = getMonthPeriod(shifted.year, shifted.month, monthStartDay);
+    periods.push({
+      index: i,
+      year: shifted.year,
+      month: shifted.month,
+      label: `T${shifted.month}`,
+      title: S.monthLabel(shifted.month),
+      start,
+      end,
+    });
+  }
+  return periods;
+}
+
+/**
+ * Tính khoảng ngày của cả năm tài chính { start, end, months }.
+ */
+export function getYearPeriod(year, yearStartMonth = 1, monthStartDay = 1) {
+  const months = getYearPeriods(year, yearStartMonth, monthStartDay);
+  return {
+    start: months[0].start,
+    end: months[months.length - 1].end,
+    months,
+  };
+}
+
+/**
+ * Định dạng nhãn năm: "2026 (01/01 - 31/12)".
+ */
+export function formatYearPeriodLabel(year, yearStartMonth = 1, monthStartDay = 1) {
+  const { start, end } = getYearPeriod(year, yearStartMonth, monthStartDay);
+  return `${year} (${formatShortDM(start)} - ${formatShortDM(end)})`;
+}
+
+/**
+ * Tìm năm tài chính chứa dateKey.
+ */
+export function getYearForDate(dateKey, yearStartMonth = 1, monthStartDay = 1) {
+  const p = getPeriodForDate(dateKey, monthStartDay);
+  if (!p) return new Date().getFullYear();
+  const ysm = Math.max(1, Math.min(12, Math.trunc(Number(yearStartMonth) || 1)));
+  return p.month >= ysm ? p.year : p.year - 1;
+}
+
+/**
  * Lùi hoặc tiến 1 tháng (month: 1..12).
  */
 export function shiftMonth(year, month, delta) {

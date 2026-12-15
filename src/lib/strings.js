@@ -45,6 +45,32 @@ export const S = {
     ok: 'OK',
   },
 
+  report: {
+    monthly: 'Hàng tháng',
+    yearly: 'Hàng năm',
+    annualBars: 'Trong năm',
+    allTime: 'Toàn kì',
+    balanceChange: 'Số dư',
+    expense: 'Chi tiêu',
+    income: 'Thu nhập',
+    net: 'Thu chi',
+    total: 'Tổng',
+    initialBalance: 'Số dư ban đầu',
+    finalBalance: 'Tổng cuối',
+    noData: 'Chưa có dữ liệu trong kỳ này.',
+    emptyValue: '--₫',
+    prevPeriod: 'Kỳ trước',
+    nextPeriod: 'Kỳ sau',
+    back: 'Quay lại',
+    allTimeTableTitle: 'Tổng hợp toàn kì',
+    allTimeCategoryTitle: 'Danh mục toàn kì',
+    annualReportTitle: 'Báo cáo trong năm',
+    annualCategoryTitle: 'Danh mục trong năm',
+    balanceTitle: (y) => `Thay đổi số dư ${y}`,
+    moreGroupTitle: 'Báo cáo',
+    countItems: (n) => `${n} khoản`,
+  },
+
   defaultBookName: 'Cá nhân',
   defaultCategories: {
     out: [

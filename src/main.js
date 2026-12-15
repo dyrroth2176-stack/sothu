@@ -2,12 +2,14 @@ import './styles/theme.css';
 import './styles/base.css';
 import './styles/nhap.css';
 import './styles/lich.css';
+import './styles/baocao.css';
 import { S } from './lib/strings.js';
 import { initDB } from './lib/db.js';
 import { currentRoute, currentRouteParams, onRouteChange } from './router.js';
 import { renderTabbar, setActiveTab } from './ui/tabbar.js';
 import { renderNhap } from './screens/nhap.js';
 import { renderLich } from './screens/lich.js';
+import { renderBaocao } from './screens/baocao.js';
 import { renderKhac } from './screens/khac.js';
 import { initUpdates } from './lib/update.js';
 
@@ -23,7 +25,7 @@ const SCREENS = {
   nhap: renderNhap,
   lich: renderLich,
   kehoach: placeholder,
-  baocao: placeholder,
+  baocao: renderBaocao,
   ngansach: placeholder,
   khac: renderKhac,
 };

@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 0.4.0 — Mốc 3: Báo cáo
+- Màn hình **Báo cáo (`#baocao`)**: tab Hàng tháng | Hàng năm, thanh chọn kỳ (dùng lại hộp chọn tháng), tôn trọng ngày bắt đầu tháng và tháng bắt đầu năm.
+- Hộp tóm tắt Chi tiêu (−, đỏ cam) | Thu nhập (+, xanh dương) | Thu chi (`thu − chi`).
+- Biểu đồ tự vẽ bằng SVG không dùng thư viện ngoài: Donut (`src/charts/donut.js`), Cột T1..T12 (`src/charts/bars.js`), Đường/điểm thay đổi số dư (`src/charts/line.js`).
+- Đủ biến thể báo cáo: Hàng tháng, Hàng năm (danh mục trong năm), Trong năm (cột T1..T12, tab Chi/Thu/Tổng), Toàn kì (bảng tổng hợp có Số dư ban đầu & Tổng cuối + donut toàn kì), Thay đổi số dư (`--₫` cho tháng chưa có dữ liệu); truy cập được từ cả tab Báo cáo lẫn Khác.
+- Bấm danh mục xem chi tiết các khoản trong kỳ; bấm khoản mở sửa và tự quay lại đúng màn Báo cáo (`returnHash`).
+- Test Vitest với 20 khoản mẫu cố định khớp tính tay (`tests/reports.test.js`).
+
 ## 0.3.0 — Mốc 2: Lịch
 - Màn hình **Lịch (`#lich`)**: thanh tháng `< 12/2026 (01/12 - 31/12) 📅 >` tính theo hàm kỳ tháng (`monthStartDay`), hộp chọn tháng 3×4 (đổi năm, BỎ QUA / OK), hộp tổng kỳ (Thu nhập | Chi tiêu | Tổng).
 - Lưới tháng linh hoạt 4–6 hàng theo `firstDayOfWeek` (mặc định Thứ hai, hỗ trợ Chủ nhật), T7 xanh dương, CN đỏ cam, làm mờ ngày ngoài kỳ, đánh dấu hôm nay và ngày đang chọn, hiện số tiền rút gọn theo `calendarAmount` (`1,2tr`, `500tr`, `45k`).

@@ -57,6 +57,8 @@ export const DEFAULT_SETTINGS = {
   categoryOrder: 'custom',
   startupTab: 'nhap',
   currencySeparator: '.',
+  initialBalance: 0,
+  showInitialBalanceOnReport: true,
 };
 
 function makeId() {
@@ -355,6 +357,34 @@ export async function deleteTransaction(id) {
 export async function getTransaction(id) {
   const db = await initDB();
   return db.get('transactions', id);
+}
+
+export async function getInitialBalance(bookId) {
+  const activeBook = bookId || (await getActiveBookId());
+  const bookVal = await getSetting(`initialBalance:${activeBook}`, undefined);
+  if (typeof bookVal === 'number' && Number.isFinite(bookVal)) return Math.trunc(bookVal);
+  const globalVal = await getSetting('initialBalance', 0);
+  return typeof globalVal === 'number' && Number.isFinite(globalVal) ? Math.trunc(globalVal) : 0;
+}
+
+export async function setInitialBalance(bookId, amount) {
+  const activeBook = bookId || (await getActiveBookId());
+  const val = Number.isFinite(amount) ? Math.trunc(amount) : 0;
+  await setSetting(`initialBalance:${activeBook}`, val);
+}
+
+/**
+ * Lấy toàn bộ giao dịch của sổ đang chọn (dùng cho Báo cáo toàn kì / tính số dư luỹ kế).
+ */
+export async function listAllTransactionsByBook(bookId) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const rows = await db.getAllFromIndex('transactions', 'by_book', activeBook);
+  rows.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (b.createdAt ?? 0) - (a.createdAt ?? 0);
+  });
+  return rows;
 }
 
 /**

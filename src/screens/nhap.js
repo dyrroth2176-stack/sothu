@@ -477,6 +477,7 @@ export function renderNhap(root, params) {
     });
   }
 
+  const returnHash = params?.get('returnHash') || '';
   const returnTarget = params?.get('returnTo') === 'lich'
     ? {
         route: 'lich',
@@ -486,6 +487,10 @@ export function renderNhap(root, params) {
     : null;
 
   function returnAfterEdit() {
+    if (returnHash && returnHash.startsWith('#')) {
+      location.hash = returnHash;
+      return true;
+    }
     if (!returnTarget) return false;
     const nextParams = {};
     if (returnTarget.ym) nextParams.ym = returnTarget.ym;

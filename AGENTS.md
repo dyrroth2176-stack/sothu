@@ -6,7 +6,8 @@
 - **Mốc 0 — Khung PWA: XONG** (v0.1.0). Vite + vite-plugin-pwa, thanh 5 tab, Khác → Giới thiệu, tự cập nhật, deploy GitHub Pages bằng Actions.
 - **Mốc 1 — Dữ liệu + Nhập vào: XONG** (v0.2.0). IndexedDB (`idb` + migration), danh mục mặc định, `money.js`/`dates.js`/`calc.js`, màn Nhập vào đầy đủ (hộp chọn ngày, bàn phím máy tính, lưới 4 cột, sửa/xóa có xác nhận, `data-dirty="true"`), test Vitest xanh.
 - **Mốc 2 — Lịch: XONG** (v0.3.0). Thanh tháng + hộp chọn tháng, hộp tổng kỳ, lưới tháng (vuốt chuyển tháng, T2/CN, rút gọn tiền), danh sách theo ngày, bấm khoản sửa/xóa quay lại đúng tháng/ngày, truy vấn khoảng ngày qua index `[bookId, date]`.
-- **Việc tiếp theo: Mốc 3 — Báo cáo.**
+- **Mốc 3 — Báo cáo: XONG** (v0.4.0). Hàng tháng/Hàng năm, Donut/Cột/Đường SVG tự vẽ (`src/charts/`), Toàn kì, Thay đổi số dư, chi tiết danh mục quay lại bằng `returnHash`, test 20 khoản mẫu cố định xanh.
+- **Việc tiếp theo: Mốc 4 — Ngân sách + Quản lý danh mục.**
 
 ## Ảnh tham chiếu
 Thư mục `reference/` (ảnh chụp app gốc) **không đưa lên GitHub** (repo công khai, có trong `.gitignore`). Người dùng tự chép vào `reference/` ở bản clone trên máy.
@@ -58,16 +59,20 @@ src/lib/db.js            IndexedDB (idb), schemaVersion + migration, 9 store, CR
 src/lib/money.js         định dạng & phân tích tiền (123.456₫)
 src/lib/dates.js         xử lý/định dạng ngày giờ địa phương, giờ chốt 05:00, kỳ tháng
 src/lib/calc.js          tính biểu thức cho bàn phím máy tính
+src/lib/reports.js       tổng hợp số liệu báo cáo (danh mục, 12 tháng, toàn kì, số dư)
 src/lib/strings.js       chuỗi tiếng Việt
 src/lib/update.js        cơ chế cập nhật
+src/charts/              donut.js, bars.js, line.js (SVG thuần)
 src/ui/tabbar.js, toast.js, icons.js, modal.js, datepicker.js, monthpicker.js, calc.js
 src/screens/nhap.js      Nhập vào (form, bàn phím máy tính, sửa/xóa, các khoản gần đây)
 src/screens/lich.js      Lịch (thanh tháng, hộp tổng, lưới tháng vuốt chuyển, danh sách ngày)
-src/screens/khac.js      Khác (hiện mới có Giới thiệu)
+src/screens/baocao.js    Báo cáo (Hàng tháng, Hàng năm, Trong năm, Toàn kì, Số dư)
+src/screens/khac.js      Khác (lối tắt Báo cáo + Giới thiệu)
 src/styles/theme.css     biến màu (theme Monotone Black)
 src/styles/base.css
 src/styles/nhap.css      kiểu cho màn Nhập vào, bàn phím máy tính, hộp chọn ngày, modal
 src/styles/lich.css      kiểu cho màn Lịch và hộp chọn tháng
-tests/                   test Vitest: money, dates, calc, db.migration
+src/styles/baocao.css    kiểu cho màn Báo cáo và biểu đồ SVG
+tests/                   test Vitest: money, dates, calc, db.migration, reports
 scripts/make-icons.mjs   vẽ icon PNG không cần thư viện
 ```

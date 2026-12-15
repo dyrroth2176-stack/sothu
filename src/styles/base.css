@@ -73,7 +73,10 @@ button { font: inherit; color: inherit; }
 }
 .row__value { color: var(--text-dim); }
 .row--button { color: var(--accent); cursor: pointer; }
+.row--link { color: var(--text); text-decoration: none; cursor: pointer; }
+.row--link:active,
 .row--button:active { background: var(--surface-2); }
+.khac-stack { display: flex; flex-direction: column; gap: 14px; }
 .row--button:disabled { opacity: .5; }
 .hint { margin: 0; padding: 0 16px 12px; color: var(--text-dim); font-size: 14px; }
 .hint:empty { display: none; }
