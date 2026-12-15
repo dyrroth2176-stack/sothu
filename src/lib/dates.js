@@ -117,6 +117,47 @@ export function formatDateWithWeekday(dateKey) {
 }
 
 /**
+ * Định dạng gọn YYYY-MM-DD -> "01/12".
+ */
+export function formatShortDM(dateKey) {
+  const dt = parseDateKey(dateKey);
+  if (!dt) return '';
+  return `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}`;
+}
+
+/**
+ * Định dạng nhãn kỳ tháng cho thanh Lịch: "12/2026 (01/12 - 31/12)".
+ */
+export function formatMonthPeriodLabel(year, month, startDay = 1) {
+  const { start, end } = getMonthPeriod(year, month, startDay);
+  return `${pad2(month)}/${year} (${formatShortDM(start)} - ${formatShortDM(end)})`;
+}
+
+/**
+ * Tìm { year, month } của kỳ tháng chứa dateKey, tôn trọng startDay (1..28).
+ */
+export function getPeriodForDate(dateKey, startDay = 1) {
+  const dt = parseDateKey(dateKey);
+  if (!dt) return null;
+  const y = dt.getFullYear();
+  const m = dt.getMonth() + 1;
+  const sd = Math.max(1, Math.min(28, Math.trunc(Number(startDay) || 1)));
+  if (sd === 1) return { year: y, month: m };
+  if (dt.getDate() >= sd) return { year: y, month: m };
+  return m === 1 ? { year: y - 1, month: 12 } : { year: y, month: m - 1 };
+}
+
+/**
+ * Lùi hoặc tiến 1 tháng (month: 1..12).
+ */
+export function shiftMonth(year, month, delta) {
+  const total = year * 12 + (month - 1) + delta;
+  const nextYear = Math.floor(total / 12);
+  const nextMonth = ((total % 12) + 12) % 12 + 1;
+  return { year: nextYear, month: nextMonth };
+}
+
+/**
  * Định dạng gọn YYYY-MM-DD -> "15/12 (Thứ 3)".
  */
 export function formatShortDateWithWeekday(dateKey) {
@@ -173,23 +214,49 @@ export function getMonthPeriod(year, month, startDay = 1) {
 }
 
 /**
- * Sinh lưới 42 ô ngày (6 hàng × 7 cột) cho tháng (month: 1..12).
+ * Sinh lưới ô ngày cho tháng/kỳ (số hàng vừa khít: 4, 5 hoặc 6 hàng × 7 cột).
  * firstDayOfWeek: 0 = Chủ nhật, 1 = Thứ hai (mặc định).
+ * startDay: ngày bắt đầu tháng (1..28, mặc định 1).
  */
-export function getMonthGrid(year, month, firstDayOfWeek = 1) {
-  const firstOfMonth = new Date(year, month - 1, 1, 12, 0, 0, 0);
-  const firstWeekday = firstOfMonth.getDay();
-  const offset = (firstWeekday - firstDayOfWeek + 7) % 7;
-  const startDate = new Date(year, month - 1, 1 - offset, 12, 0, 0, 0);
+export function getMonthGrid(year, month, firstDayOfWeek = 1, startDay = 1) {
+  const { start, end } = getMonthPeriod(year, month, startDay);
+  const startDt = parseDateKey(start);
+  const endDt = parseDateKey(end);
+
+  const startOffset = (startDt.getDay() - firstDayOfWeek + 7) % 7;
+  const endOffset = (firstDayOfWeek + 6 - endDt.getDay() + 7) % 7;
+
+  const gridStart = new Date(
+    startDt.getFullYear(),
+    startDt.getMonth(),
+    startDt.getDate() - startOffset,
+    12,
+    0,
+    0,
+    0,
+  );
+  const gridEnd = new Date(
+    endDt.getFullYear(),
+    endDt.getMonth(),
+    endDt.getDate() + endOffset,
+    12,
+    0,
+    0,
+    0,
+  );
 
   const cells = [];
-  for (let i = 0; i < 42; i++) {
-    const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i, 12, 0, 0, 0);
+  for (
+    let cur = new Date(gridStart);
+    cur <= gridEnd;
+    cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1, 12, 0, 0, 0)
+  ) {
+    const dateKey = toDateKey(cur);
     cells.push({
-      dateKey: toDateKey(d),
-      day: d.getDate(),
-      inMonth: d.getMonth() === month - 1 && d.getFullYear() === year,
-      weekday: d.getDay(),
+      dateKey,
+      day: cur.getDate(),
+      inMonth: dateKey >= start && dateKey <= end,
+      weekday: cur.getDay(),
     });
   }
   return cells;

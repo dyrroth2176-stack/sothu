@@ -5,7 +5,8 @@
 ## Trạng thái hiện tại
 - **Mốc 0 — Khung PWA: XONG** (v0.1.0). Vite + vite-plugin-pwa, thanh 5 tab, Khác → Giới thiệu, tự cập nhật, deploy GitHub Pages bằng Actions.
 - **Mốc 1 — Dữ liệu + Nhập vào: XONG** (v0.2.0). IndexedDB (`idb` + migration), danh mục mặc định, `money.js`/`dates.js`/`calc.js`, màn Nhập vào đầy đủ (hộp chọn ngày, bàn phím máy tính, lưới 4 cột, sửa/xóa có xác nhận, `data-dirty="true"`), test Vitest xanh.
-- **Việc tiếp theo: Mốc 2 — Lịch.**
+- **Mốc 2 — Lịch: XONG** (v0.3.0). Thanh tháng + hộp chọn tháng, hộp tổng kỳ, lưới tháng (vuốt chuyển tháng, T2/CN, rút gọn tiền), danh sách theo ngày, bấm khoản sửa/xóa quay lại đúng tháng/ngày, truy vấn khoảng ngày qua index `[bookId, date]`.
+- **Việc tiếp theo: Mốc 3 — Báo cáo.**
 
 ## Ảnh tham chiếu
 Thư mục `reference/` (ảnh chụp app gốc) **không đưa lên GitHub** (repo công khai, có trong `.gitignore`). Người dùng tự chép vào `reference/` ở bản clone trên máy.
@@ -34,6 +35,8 @@ Mỗi bản phát hành: **tăng `version` trong `package.json`** và ghi `CHANG
 7. **Khoản định kỳ vào ngày 29–31:** tháng ngắn hơn thì lùi về ngày cuối tháng.
 8. **Ngày bắt đầu tháng ≠ 1:** mọi chỗ tính kỳ (ngân sách, báo cáo, lịch) phải đi qua một hàm chung trong `src/lib/dates.js`.
 9. **Việc (tasks)** dùng chung cho mọi sổ (không có `bookId`).
+10. **Quay lại đúng ngữ cảnh sau khi sửa/xóa:** route `#nhap?edit=<id>&returnTo=lich&ym=YYYY-MM&date=YYYY-MM-DD` tự đưa người dùng về lại `#lich` đúng tháng và ngày đang xem; các màn sau (Báo cáo, Tìm kiếm) có thể mở rộng `returnTo` tương tự.
+11. **Rút gọn số tiền trên ô lịch (`formatCompactMoney`):** cắt 1 chữ số thập phân (không làm tròn lên) để khớp quy ước `1.250.000 → 1,2tr`, `500.000.000 → 500tr`, `45.000 → 45k`.
 
 ## Bẫy đã gặp / cần nhớ
 - **Không ghi `package.json` bằng PowerShell `Set-Content -Encoding utf8`** (Windows PowerShell 5.1 thêm BOM → build lỗi). `vite.config.js` đã tự bỏ BOM, nhưng npm có thể vẫn lỗi.
@@ -57,12 +60,14 @@ src/lib/dates.js         xử lý/định dạng ngày giờ địa phương, gi
 src/lib/calc.js          tính biểu thức cho bàn phím máy tính
 src/lib/strings.js       chuỗi tiếng Việt
 src/lib/update.js        cơ chế cập nhật
-src/ui/tabbar.js, toast.js, icons.js, modal.js, datepicker.js, calc.js
+src/ui/tabbar.js, toast.js, icons.js, modal.js, datepicker.js, monthpicker.js, calc.js
 src/screens/nhap.js      Nhập vào (form, bàn phím máy tính, sửa/xóa, các khoản gần đây)
+src/screens/lich.js      Lịch (thanh tháng, hộp tổng, lưới tháng vuốt chuyển, danh sách ngày)
 src/screens/khac.js      Khác (hiện mới có Giới thiệu)
 src/styles/theme.css     biến màu (theme Monotone Black)
 src/styles/base.css
 src/styles/nhap.css      kiểu cho màn Nhập vào, bàn phím máy tính, hộp chọn ngày, modal
+src/styles/lich.css      kiểu cho màn Lịch và hộp chọn tháng
 tests/                   test Vitest: money, dates, calc, db.migration
 scripts/make-icons.mjs   vẽ icon PNG không cần thư viện
 ```

@@ -38,9 +38,15 @@ describe('money.js', () => {
   });
 
   it('định dạng rút gọn cho ô lịch', () => {
+    expect(formatCompactMoney(0)).toBe('0');
     expect(formatCompactMoney(950)).toBe('950');
+    expect(formatCompactMoney(45000)).toBe('45k');
     expect(formatCompactMoney(500000)).toBe('500k');
+    expect(formatCompactMoney(1000000)).toBe('1tr');
     expect(formatCompactMoney(1200000)).toBe('1,2tr');
+    expect(formatCompactMoney(1250000)).toBe('1,2tr');
+    expect(formatCompactMoney(500000000)).toBe('500tr');
+    expect(formatCompactMoney(1200000000)).toBe('1,2tỷ');
     expect(formatCompactMoney(-1500000)).toBe('-1,5tr');
   });
 });

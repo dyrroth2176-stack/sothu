@@ -22,6 +22,28 @@ export const S = {
   weekdays: ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'],
   weekdaysShort: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
   monthYear: (m, y) => `Tháng ${m}/${y}`,
+  monthLabel: (m) => `Tháng ${m}`,
+
+  calendar: {
+    prevMonth: 'Tháng trước',
+    nextMonth: 'Tháng sau',
+    pickMonth: 'Chọn tháng',
+    income: 'Thu nhập',
+    expense: 'Chi tiêu',
+    total: 'Tổng',
+    emptyDay: 'Không có khoản nào trong ngày này.',
+    search: 'Tìm kiếm',
+    searchSoon: 'Tìm kiếm sẽ có ở bản sau.',
+    dayTasksTitle: 'Việc trong ngày',
+  },
+
+  monthPicker: {
+    title: 'Chọn tháng',
+    prevYear: 'Năm trước',
+    nextYear: 'Năm sau',
+    cancel: 'BỎ QUA',
+    ok: 'OK',
+  },
 
   defaultBookName: 'Cá nhân',
   defaultCategories: {

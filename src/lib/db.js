@@ -358,6 +358,25 @@ export async function getTransaction(id) {
 }
 
 /**
+ * Lấy giao dịch của sổ đang chọn trong khoảng ngày [startDate, endDate]
+ * bằng index ghép [bookId, date] (không đọc toàn bộ DB).
+ */
+export async function getTransactionsByDateRange(bookId, startDate, endDate) {
+  if (!isValidDateKey(startDate) || !isValidDateKey(endDate)) {
+    throw new Error(`Khoảng ngày không hợp lệ: ${startDate}..${endDate}`);
+  }
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const range = IDBKeyRange.bound([activeBook, startDate], [activeBook, endDate]);
+  const rows = await db.getAllFromIndex('transactions', 'by_book_date', range);
+  rows.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (b.createdAt ?? 0) - (a.createdAt ?? 0);
+  });
+  return rows;
+}
+
+/**
  * Lấy danh sách các khoản gần đây của sổ đang chọn (mới nhất theo ngày, rồi theo thời điểm tạo).
  */
 export async function listRecentTransactions(bookId, limit = 20) {

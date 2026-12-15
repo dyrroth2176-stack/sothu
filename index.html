@@ -26,10 +26,14 @@
   <body>
     <div id="app">
       <header class="topbar">
+        <div class="topbar__left"></div>
         <h1 id="title" class="topbar__title">Sổ Thu</h1>
-        <a class="topbar__more" href="#khac" aria-label="Khác">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-        </a>
+        <div class="topbar__right">
+          <div id="topbar-actions" class="topbar__actions"></div>
+          <a class="topbar__more" href="#khac" aria-label="Khác">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+          </a>
+        </div>
       </header>
       <main id="screen" class="screen" tabindex="-1"></main>
       <nav id="tabbar" class="tabbar" aria-label="Điều hướng chính"></nav>

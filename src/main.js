@@ -1,11 +1,13 @@
 import './styles/theme.css';
 import './styles/base.css';
 import './styles/nhap.css';
+import './styles/lich.css';
 import { S } from './lib/strings.js';
 import { initDB } from './lib/db.js';
 import { currentRoute, currentRouteParams, onRouteChange } from './router.js';
 import { renderTabbar, setActiveTab } from './ui/tabbar.js';
 import { renderNhap } from './screens/nhap.js';
+import { renderLich } from './screens/lich.js';
 import { renderKhac } from './screens/khac.js';
 import { initUpdates } from './lib/update.js';
 
@@ -19,7 +21,7 @@ function placeholder(root) {
 
 const SCREENS = {
   nhap: renderNhap,
-  lich: placeholder,
+  lich: renderLich,
   kehoach: placeholder,
   baocao: placeholder,
   ngansach: placeholder,

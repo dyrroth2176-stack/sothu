@@ -1,0 +1,368 @@
+/* Màn hình Lịch + Hộp chọn tháng (Mốc 2) */
+
+.lich {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+}
+
+/* Thanh chọn tháng */
+.cal-bar {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.cal-bar__step {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cal-bar__step:active {
+  opacity: .7;
+}
+
+.cal-bar__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-bar__label:active {
+  background: var(--surface-2);
+}
+
+.cal-bar__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+/* Hộp tổng kỳ đang xem */
+.cal-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cal-summary__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 9px 4px;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+}
+
+.cal-summary__item:first-child {
+  border-left: 0;
+}
+
+.cal-summary__label {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.cal-summary__val {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-summary__val--in {
+  color: var(--income);
+}
+
+.cal-summary__val--out {
+  color: var(--expense);
+}
+
+/* Lưới lịch tháng */
+.cal-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 4px 6px;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-bottom: 4px;
+}
+
+.cal-wd {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding: 2px 0 4px;
+}
+
+.cal-wd--sat {
+  color: var(--sat);
+}
+
+.cal-wd--sun {
+  color: var(--sun);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+@keyframes calSlideLeft {
+  from { opacity: .4; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes calSlideRight {
+  from { opacity: .4; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.cal-grid--slide-left {
+  animation: calSlideLeft .18s ease-out;
+}
+
+.cal-grid--slide-right {
+  animation: calSlideRight .18s ease-out;
+}
+
+.cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 54px;
+  min-width: 0;
+  padding: 4px 1px;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+}
+
+.cal-cell:active {
+  background: var(--surface-2);
+}
+
+.cal-cell--sat .cal-cell__num {
+  color: var(--sat);
+}
+
+.cal-cell--sun .cal-cell__num {
+  color: var(--sun);
+}
+
+.cal-cell--out {
+  opacity: .34;
+}
+
+.cal-cell--today .cal-cell__num {
+  background: var(--surface-2);
+  outline: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 0 5px;
+}
+
+.cal-cell--selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+}
+
+.cal-cell__top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1.3;
+}
+
+.cal-cell__num {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.cal-cell__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.cal-cell__vals {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 1px;
+}
+
+.cal-cell__amt {
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.15;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-cell__amt--in {
+  color: var(--income);
+}
+
+.cal-cell__amt--out {
+  color: var(--expense);
+}
+
+/* Danh sách theo ngày đang chọn */
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-day__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.cal-day__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cal-day__total {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.cal-day__total--in {
+  color: var(--income);
+}
+
+.cal-day__total--out {
+  color: var(--expense);
+}
+
+.cal-day__card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cal-day__empty {
+  margin: 0;
+  padding: 18px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: 13.5px;
+  text-align: center;
+}
+
+/* Hộp chọn tháng (Month Picker Modal) */
+.mp__header {
+  margin-bottom: 10px;
+}
+
+.mp__title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mp__year-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.mp__year-label {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.mp__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mp__month {
+  min-height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mp__month:active {
+  opacity: .8;
+}
+
+.mp__month--selected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}

@@ -54,23 +54,24 @@ export function parseMoney(input) {
 }
 
 /**
- * Định dạng gọn cho ô lịch / biểu đồ (vd: 500000 -> "500k", 1200000 -> "1,2tr").
+ * Định dạng gọn cho ô lịch / biểu đồ:
+ * 1.250.000 -> "1,2tr", 500.000.000 -> "500tr", 45.000 -> "45k", 950 -> "950".
  */
 export function formatCompactMoney(value) {
   const n = toIntAmount(value);
   const sign = n < 0 ? '-' : '';
   const abs = Math.abs(n);
-  if (abs >= 1_000_000_000) {
-    const num = (abs / 1_000_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',');
-    return `${sign}${num}tỷ`;
+
+  function fmtUnit(divisor, suffix) {
+    const scaled = Math.floor((abs * 10) / divisor) / 10;
+    const text = Number.isInteger(scaled)
+      ? String(scaled)
+      : scaled.toFixed(1).replace(/\.0$/, '').replace('.', ',');
+    return `${sign}${text}${suffix}`;
   }
-  if (abs >= 1_000_000) {
-    const num = (abs / 1_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',');
-    return `${sign}${num}tr`;
-  }
-  if (abs >= 1_000) {
-    const num = (abs / 1_000).toFixed(1).replace(/\.0$/, '').replace('.', ',');
-    return `${sign}${num}k`;
-  }
+
+  if (abs >= 1_000_000_000) return fmtUnit(1_000_000_000, 'tỷ');
+  if (abs >= 1_000_000) return fmtUnit(1_000_000, 'tr');
+  if (abs >= 1_000) return fmtUnit(1_000, 'k');
   return `${sign}${abs}`;
 }

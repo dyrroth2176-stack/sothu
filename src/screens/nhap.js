@@ -26,6 +26,7 @@ import { openDatePicker } from '../ui/datepicker.js';
 import { createCalculatorPad } from '../ui/calc.js';
 import { confirmDialog } from '../ui/modal.js';
 import { showToast } from '../ui/toast.js';
+import { navigate } from '../router.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -129,7 +130,13 @@ export function renderNhap(root, params) {
 
   function renderNoteSuggestions(filter = '') {
     const listEl = formRoot.querySelector('#nhap-note-suggestions');
-    if (!listEl) return;
+    const noteEl = formRoot.querySelector('#nhap-note');
+    if (!listEl || !noteEl) return;
+    if (document.activeElement !== noteEl) {
+      listEl.innerHTML = '';
+      listEl.hidden = true;
+      return;
+    }
     const q = filter.trim().toLowerCase();
     const matched = state.noteSuggestions.filter(
       (n) => (!q || n.toLowerCase().includes(q)) && n.toLowerCase() !== q,
@@ -451,7 +458,7 @@ export function renderNhap(root, params) {
     if (cancelEditBtn) {
       cancelEditBtn.addEventListener('click', () => {
         exitEditMode();
-        render();
+        if (!returnAfterEdit()) render();
       });
     }
 
@@ -468,6 +475,23 @@ export function renderNhap(root, params) {
     formRoot.querySelectorAll('[data-edit-tx]').forEach((btn) => {
       btn.addEventListener('click', () => loadTxForEdit(btn.dataset.editTx));
     });
+  }
+
+  const returnTarget = params?.get('returnTo') === 'lich'
+    ? {
+        route: 'lich',
+        ym: params.get('ym') || '',
+        date: params.get('date') || '',
+      }
+    : null;
+
+  function returnAfterEdit() {
+    if (!returnTarget) return false;
+    const nextParams = {};
+    if (returnTarget.ym) nextParams.ym = returnTarget.ym;
+    if (returnTarget.date) nextParams.date = returnTarget.date;
+    navigate(returnTarget.route, nextParams);
+    return true;
   }
 
   function clearFormFields({ resetDate = false, resetCat = false } = {}) {
@@ -488,7 +512,7 @@ export function renderNhap(root, params) {
   function exitEditMode() {
     state.editingId = null;
     clearFormFields({ resetDate: true, resetCat: true });
-    if (location.hash.includes('?')) {
+    if (!returnTarget && location.hash.includes('?')) {
       history.replaceState(null, '', '#nhap');
     }
   }
@@ -542,9 +566,10 @@ export function renderNhap(root, params) {
         note: state.note,
       });
       exitEditMode();
+      showToast(S.input.updated);
+      if (returnAfterEdit()) return;
       await refreshData();
       render();
-      showToast(S.input.updated);
       return;
     }
 
@@ -589,9 +614,10 @@ export function renderNhap(root, params) {
 
     await deleteTransaction(state.editingId);
     exitEditMode();
+    showToast(S.input.deleted);
+    if (returnAfterEdit()) return;
     await refreshData();
     render();
-    showToast(S.input.deleted);
   }
 
   async function init() {

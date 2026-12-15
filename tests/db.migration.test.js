@@ -8,10 +8,13 @@ import {
   closeDB,
   deleteTransaction,
   getActiveBookId,
+  getAllSettings,
   getCategories,
   getNoteSuggestions,
+  getTransactionsByDateRange,
   listRecentTransactions,
   openSothuDB,
+  setSetting,
   updateTransaction,
 } from '../src/lib/db.js';
 import { S } from '../src/lib/strings.js';
@@ -160,5 +163,56 @@ describe('db.js & migration', () => {
     await deleteTransaction(tx1.id);
     const afterDelete = await listRecentTransactions(bookId);
     expect(afterDelete.some((t) => t.id === tx1.id)).toBe(false);
+  });
+
+  it('truy vấn giao dịch theo khoảng ngày [bookId, date] không lẫn sổ khác hay ngày ngoài kỳ', async () => {
+    const bookId = await getActiveBookId();
+    const outCats = await getCategories(bookId, 'out');
+    const foodCat = outCats[0];
+
+    const decTx = await addTransaction({
+      bookId,
+      kind: 'out',
+      date: '2026-12-31',
+      amount: 75000,
+      catId: foodCat.id,
+      note: 'Tất niên',
+    });
+    const janTx = await addTransaction({
+      bookId,
+      kind: 'out',
+      date: '2027-01-01',
+      amount: 90000,
+      catId: foodCat.id,
+      note: 'Đầu năm',
+    });
+    const otherBookTx = await addTransaction({
+      bookId: 'other-book-id',
+      kind: 'out',
+      date: '2026-12-31',
+      amount: 500000,
+      catId: foodCat.id,
+      note: 'Sổ khác',
+    });
+
+    const decRows = await getTransactionsByDateRange(bookId, '2026-12-01', '2026-12-31');
+    expect(decRows.map((t) => t.id)).toContain(decTx.id);
+    expect(decRows.map((t) => t.id)).not.toContain(janTx.id);
+    expect(decRows.map((t) => t.id)).not.toContain(otherBookTx.id);
+
+    const janRows = await getTransactionsByDateRange(bookId, '2027-01-01', '2027-01-31');
+    expect(janRows.map((t) => t.id)).toContain(janTx.id);
+    expect(janRows.map((t) => t.id)).not.toContain(decTx.id);
+
+    await deleteTransaction(decTx.id);
+    await deleteTransaction(janTx.id);
+    await deleteTransaction(otherBookTx.id);
+  });
+
+  it('lưu và đọc setting firstDayOfWeek = 0 (Chủ nhật) không bị ghi đè về mặc định 1', async () => {
+    await setSetting('firstDayOfWeek', 0);
+    const settings = await getAllSettings();
+    expect(settings.firstDayOfWeek).toBe(0);
+    await setSetting('firstDayOfWeek', 1);
   });
 });

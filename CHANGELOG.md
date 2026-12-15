@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 0.3.0 — Mốc 2: Lịch
+- Màn hình **Lịch (`#lich`)**: thanh tháng `< 12/2026 (01/12 - 31/12) 📅 >` tính theo hàm kỳ tháng (`monthStartDay`), hộp chọn tháng 3×4 (đổi năm, BỎ QUA / OK), hộp tổng kỳ (Thu nhập | Chi tiêu | Tổng).
+- Lưới tháng linh hoạt 4–6 hàng theo `firstDayOfWeek` (mặc định Thứ hai, hỗ trợ Chủ nhật), T7 xanh dương, CN đỏ cam, làm mờ ngày ngoài kỳ, đánh dấu hôm nay và ngày đang chọn, hiện số tiền rút gọn theo `calendarAmount` (`1,2tr`, `500tr`, `45k`).
+- Vuốt trái/phải trên lưới để chuyển tháng mượt không tải lại trang; truy vấn giao dịch theo khoảng ngày của kỳ bằng index ghép `[bookId, date]` (không quét toàn bộ DB).
+- Danh sách theo ngày đang chọn kèm tổng ngày; chạm khoản mở `#nhap?edit=<id>&returnTo=lich` và tự quay lại đúng tháng + ngày đang xem sau khi lưu/xóa/hủy; sửa lỗi dropdown gợi ý ghi chú tự bung khi vào chế độ sửa.
+- Nút tìm kiếm 🔍 trên thanh tiêu đề (tạm hiện toast ở Mốc 2) và điểm chờ sẵn cho chấm việc / "Việc trong ngày" (Mốc 6).
+- Bổ sung test Vitest cho lưới tháng (T2/CN, năm nhuận 2028, tháng 6 hàng, `startDay ≠ 1`), rút gọn tiền, truy vấn theo khoảng ngày và cài đặt `firstDayOfWeek = 0`.
+
 ## 0.2.0 — Mốc 1: Dữ liệu + Nhập vào
 - Tầng lưu trữ IndexedDB qua `idb` (`src/lib/db.js`) với đủ 9 store theo đặc tả, `schemaVersion` và cơ chế migration bảo toàn dữ liệu cũ; khởi tạo sẵn sổ "Cá nhân" và 17 danh mục mặc định đúng thứ tự (thu nhập: `work` đứng đầu).
 - Thư viện định dạng/tính toán dùng chung: `src/lib/money.js` (`123.456₫`), `src/lib/dates.js` (`dd/mm/yyyy`, `Thứ 3`, giờ chốt 05:00, hàm kỳ tháng, không dùng `toISOString()`), `src/lib/calc.js` (tính biểu thức cho bàn phím máy tính).
