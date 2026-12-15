@@ -1,0 +1,261 @@
+/* Màn hình Ngân sách & Cài đặt ngân sách (Mốc 4) */
+
+.ngansach {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+}
+
+.ngansach--calc-open {
+  padding-bottom: 296px;
+}
+
+.bg-inherit {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  padding: 0 2px;
+}
+
+.bg-total-card,
+.bg-cat-card,
+.bg-edit-group,
+.bg-toggle-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.bg-total-card {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bg-card--over {
+  border-color: color-mix(in srgb, var(--expense) 65%, var(--line));
+}
+
+.bg-total-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bg-total-card__title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bg-edit-chip {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bg-total-card__rem-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bg-rem-label {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.bg-rem-label strong {
+  color: var(--text);
+  font-size: 16px;
+}
+
+.bg-pct {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.bg-val--over {
+  color: var(--expense) !important;
+}
+
+.bg-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.bg-bar--sm {
+  height: 7px;
+}
+
+.bg-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width .2s ease;
+}
+
+.bg-bar__fill--over {
+  background: var(--expense);
+}
+
+.bg-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.bg-meta-row strong {
+  color: var(--text);
+}
+
+.bg-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bg-cat-card {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bg-cat-card__top {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.bg-cat-card__name {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cài đặt ngân sách */
+.bg-save-sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.bg-sum-line {
+  font-size: 13px;
+  color: var(--text-dim);
+  padding: 2px 4px;
+}
+
+.bg-sum-line strong {
+  color: var(--text);
+}
+
+.bg-edit-group {
+  overflow: hidden;
+}
+
+.bg-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bg-edit-row:first-child {
+  border-top: 0;
+}
+
+.bg-edit-row--active {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.bg-edit-row__cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bg-edit-row__label {
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bg-edit-row__val {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.bg-toggle-card {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bg-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bg-toggle-row input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.bg-toggle-hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.calc-pad__done {
+  width: auto !important;
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent) !important;
+}

@@ -5,6 +5,10 @@ export function renderKhac(root) {
   root.innerHTML = `
     <div class="khac-stack">
       <section class="group">
+        <h2 class="group__title">${S.categoryMgr.title}</h2>
+        <a class="row row--link" href="#danhmuc?returnHash=%23khac"><span>${S.categoryMgr.title}</span><span class="row__value">›</span></a>
+      </section>
+      <section class="group">
         <h2 class="group__title">${S.report.moreGroupTitle}</h2>
         <a class="row row--link" href="#baocao?view=annualBars"><span>${S.report.annualReportTitle}</span><span class="row__value">›</span></a>
         <a class="row row--link" href="#baocao?view=yearly"><span>${S.report.annualCategoryTitle}</span><span class="row__value">›</span></a>

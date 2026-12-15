@@ -448,9 +448,10 @@ export function renderNhap(root, params) {
       });
     });
 
-    // Nút Chỉnh sửa danh mục (Mốc 4)
+    // Nút Chỉnh sửa danh mục -> mở màn Quản lý danh mục (#danhmuc)
     formRoot.querySelector('[data-action="edit-categories"]').addEventListener('click', () => {
-      showToast(S.input.editCategoriesSoon);
+      calcPad?.hide();
+      navigate('danhmuc', { kind: state.kind, returnHash: '#nhap' });
     });
 
     // Hủy sửa

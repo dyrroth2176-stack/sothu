@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 0.5.0 — Mốc 4: Ngân sách + Quản lý danh mục
+- Tab **Ngân sách (`#ngansach`)**: thanh kỳ tháng, khối Tổng ngân sách (thanh tiến độ, Còn lại, %, Ngân sách | Chi tiêu), danh sách từng danh mục chi tiêu; vượt 100% đổi màu cảnh báo, còn lại âm tô đỏ; tự động kế thừa ngân sách tháng gần nhất trước đó.
+- **Cài đặt ngân sách**: ô Tổng ngân sách, ô từng danh mục dùng bàn phím máy tính kèm nút `"Hoàn thành"`, dòng `"Tổng ngân sách theo hạng mục"`, công tắc `"Bao gồm chi tiêu chưa đặt ngân sách"` kèm giải thích Bật/Tắt, đặt `data-dirty="true"` khi chỉnh sửa.
+- **Quản lý danh mục (`#danhmuc`)**: mở từ ô `"Chỉnh sửa"` ở màn Nhập vào và từ Khác; 2 tab Chi tiêu | Thu nhập; kéo thả `≡` bằng Pointer Events (chạy tốt trên cảm ứng) + nút `↑`/`↓` đổi thứ tự lưu ngay và áp dụng tức thì ở màn Nhập vào; tạo mới / sửa (tên bắt buộc `"Vui lòng nhập vào tên đề mục"`, 20 biểu tượng, bảng màu 5×4), xóa có xác nhận hoặc hỏi chuyển khoản sang danh mục khác nếu đang có giao dịch.
+- Test Vitest cho ngân sách (vượt 100%, công tắc includeUnset, kế thừa tháng trước) và CRUD/kéo đổi thứ tự/xóa chuyển khoản danh mục (`tests/budgets.test.js`).
+
 ## 0.4.0 — Mốc 3: Báo cáo
 - Màn hình **Báo cáo (`#baocao`)**: tab Hàng tháng | Hàng năm, thanh chọn kỳ (dùng lại hộp chọn tháng), tôn trọng ngày bắt đầu tháng và tháng bắt đầu năm.
 - Hộp tóm tắt Chi tiêu (−, đỏ cam) | Thu nhập (+, xanh dương) | Thu chi (`thu − chi`).

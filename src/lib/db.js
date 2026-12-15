@@ -59,6 +59,7 @@ export const DEFAULT_SETTINGS = {
   currencySeparator: '.',
   initialBalance: 0,
   showInitialBalanceOnReport: true,
+  budgetIncludeUnset: true,
 };
 
 function makeId() {
@@ -292,6 +293,172 @@ export async function getCategories(bookId, kind) {
   return rows
     .filter((c) => !c.archived)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
+export async function addCategory({ bookId, kind, name, icon = 'tag', color = '#ff8c32' }) {
+  const cleanName = String(name || '').trim();
+  if (!cleanName) throw new Error(S.categoryMgr.nameRequired);
+  if (kind !== 'out' && kind !== 'in') throw new Error(`Loại danh mục không hợp lệ: ${kind}`);
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const existing = await getCategories(activeBook, kind);
+  const maxOrder = existing.reduce((m, c) => Math.max(m, c.order ?? 0), -1);
+  const cat = {
+    id: makeId(),
+    bookId: activeBook,
+    kind,
+    name: cleanName,
+    icon,
+    color,
+    order: maxOrder + 1,
+    archived: false,
+  };
+  await db.put('categories', cat);
+  return cat;
+}
+
+export async function updateCategory(id, patch) {
+  const db = await initDB();
+  const existing = await db.get('categories', id);
+  if (!existing) throw new Error(`Không tìm thấy danh mục: ${id}`);
+  const cleanName = patch.name !== undefined ? String(patch.name).trim() : existing.name;
+  if (!cleanName) throw new Error(S.categoryMgr.nameRequired);
+  const next = {
+    ...existing,
+    name: cleanName,
+    icon: patch.icon ?? existing.icon,
+    color: patch.color ?? existing.color,
+  };
+  await db.put('categories', next);
+  return next;
+}
+
+export async function reorderCategories(orderedIds) {
+  const db = await initDB();
+  const tx = db.transaction('categories', 'readwrite');
+  for (let i = 0; i < orderedIds.length; i++) {
+    const row = await tx.store.get(orderedIds[i]);
+    if (row) {
+      row.order = i;
+      await tx.store.put(row);
+    }
+  }
+  await tx.done;
+}
+
+export async function countTransactionsByCategory(bookId, catId) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const rows = await db.getAllFromIndex('transactions', 'by_book_cat', [activeBook, catId]);
+  return rows.length;
+}
+
+export async function deleteCategory(catId, { bookId, reassignToCatId } = {}) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const tx = db.transaction(['transactions', 'categories', 'budgets'], 'readwrite');
+  const linked = await tx.objectStore('transactions').index('by_book_cat').getAll([activeBook, catId]);
+
+  if (linked.length > 0) {
+    if (!reassignToCatId || reassignToCatId === catId) {
+      throw new Error('Cần chọn danh mục chuyển khoản trước khi xóa.');
+    }
+    const now = Date.now();
+    for (const item of linked) {
+      await tx.objectStore('transactions').put({ ...item, catId: reassignToCatId, updatedAt: now });
+    }
+  }
+
+  await tx.objectStore('categories').delete(catId);
+  await tx.done;
+}
+
+const BUDGET_MARKER_CAT = '__configured__';
+
+/**
+ * Lấy ngân sách theo tháng YYYY-MM; nếu tháng chưa đặt thì kế thừa tháng gần nhất trước đó.
+ */
+export async function getBudgetsForMonth(bookId, ym) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const direct = await db.getAllFromIndex('budgets', 'by_book_month', [activeBook, ym]);
+
+  function toMap(rows) {
+    let total = null;
+    const byCat = {};
+    for (const r of rows) {
+      if (r.catId === BUDGET_MARKER_CAT) continue;
+      if (r.catId === 'total') {
+        total = r.amount > 0 ? r.amount : null;
+      } else if (r.amount > 0) {
+        byCat[r.catId] = r.amount;
+      }
+    }
+    return { total, byCat };
+  }
+
+  if (direct.length > 0) {
+    return { ...toMap(direct), inheritedFrom: null };
+  }
+
+  // Tìm tháng gần nhất trước ym có ngân sách của sổ này
+  const range = IDBKeyRange.bound([activeBook, '0000-00'], [activeBook, ym], false, true);
+  const earlier = await db.getAllFromIndex('budgets', 'by_book_month', range);
+  if (earlier.length === 0) {
+    return { total: null, byCat: {}, inheritedFrom: null };
+  }
+  let latestMonth = '';
+  for (const r of earlier) {
+    if (r.month > latestMonth) latestMonth = r.month;
+  }
+  const latestRows = earlier.filter((r) => r.month === latestMonth);
+  return { ...toMap(latestRows), inheritedFrom: latestMonth };
+}
+
+/**
+ * Lưu ngân sách của một tháng YYYY-MM (thay thế hoàn toàn cấu hình tháng đó).
+ */
+export async function saveBudgetsForMonth(bookId, ym, { total = null, byCat = {} }) {
+  const db = await initDB();
+  const activeBook = bookId || (await getActiveBookId());
+  const tx = db.transaction('budgets', 'readwrite');
+  const existing = await tx.store.index('by_book_month').getAll([activeBook, ym]);
+  for (const row of existing) {
+    await tx.store.delete(row.id);
+  }
+
+  // Ghi bản ghi đánh dấu tháng đã cấu hình (kể cả khi xóa sạch ngân sách tháng này)
+  await tx.store.put({
+    id: `${activeBook}:${ym}:${BUDGET_MARKER_CAT}`,
+    bookId: activeBook,
+    month: ym,
+    catId: BUDGET_MARKER_CAT,
+    amount: 0,
+  });
+
+  if (Number.isInteger(total) && total > 0) {
+    await tx.store.put({
+      id: `${activeBook}:${ym}:total`,
+      bookId: activeBook,
+      month: ym,
+      catId: 'total',
+      amount: total,
+    });
+  }
+
+  for (const [catId, amount] of Object.entries(byCat)) {
+    if (Number.isInteger(amount) && amount > 0) {
+      await tx.store.put({
+        id: `${activeBook}:${ym}:${catId}`,
+        bookId: activeBook,
+        month: ym,
+        catId,
+        amount,
+      });
+    }
+  }
+
+  await tx.done;
 }
 
 function validateTxPayload({ kind, date, amount, catId }) {

@@ -1,7 +1,7 @@
 // Điều hướng bằng hash: #nhap, #lich, #kehoach, #baocao, #ngansach, #khac
 // Hỗ trợ thêm tham số sau dấu ? (vd: #nhap?edit=<id>).
 export const TABS = ['nhap', 'lich', 'kehoach', 'baocao', 'ngansach'];
-export const ROUTES = [...TABS, 'khac'];
+export const ROUTES = [...TABS, 'khac', 'danhmuc'];
 export const DEFAULT_ROUTE = 'nhap';
 
 function splitHash() {
