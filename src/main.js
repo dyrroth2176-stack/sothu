@@ -6,16 +6,19 @@ import './styles/baocao.css';
 import './styles/ngansach.css';
 import './styles/danhmuc.css';
 import './styles/khac.css';
+import './styles/kehoach.css';
 import { S } from './lib/strings.js';
 import { getAllSettings, initDB, processRecurringTransactions } from './lib/db.js';
 import { getDefaultDate } from './lib/dates.js';
 import { applyTheme } from './lib/theme.js';
 import { initDailyReminder } from './lib/notify.js';
+import { initTaskReminders } from './lib/taskReminders.js';
 import { TABS, currentRoute, currentRouteParams, onRouteChange } from './router.js';
 import { renderTabbar, setActiveTab } from './ui/tabbar.js';
 import { showPinLock } from './ui/pinlock.js';
 import { renderNhap } from './screens/nhap.js';
 import { renderLich } from './screens/lich.js';
+import { renderKehoach } from './screens/kehoach.js';
 import { renderBaocao } from './screens/baocao.js';
 import { renderNgansach } from './screens/ngansach.js';
 import { renderDanhmuc } from './screens/danhmuc.js';
@@ -28,14 +31,10 @@ const screen = document.getElementById('screen');
 const title = document.getElementById('title');
 const nav = document.getElementById('tabbar');
 
-function placeholder(root) {
-  root.innerHTML = `<p class="empty">${S.comingSoon}</p>`;
-}
-
 const SCREENS = {
   nhap: renderNhap,
   lich: renderLich,
-  kehoach: placeholder,
+  kehoach: renderKehoach,
   baocao: renderBaocao,
   ngansach: renderNgansach,
   danhmuc: renderDanhmuc,
@@ -89,6 +88,7 @@ async function boot() {
   show(currentRoute(), currentRouteParams());
   onRouteChange(show);
   initDailyReminder();
+  initTaskReminders();
   initUpdates();
 }
 

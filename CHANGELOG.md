@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## 0.7.0 — Mốc 6: Kế hoạch & Nhắc việc
+- Tab **Kế hoạch (`#kehoach`)**: 4 góc nhìn `Hôm nay | Sắp tới | Tất cả | Đã xong`, ô tìm kiếm và lọc theo nhãn (mặc định `gym`, `học`, `nộp báo cáo`, `ứng tuyển`, `khác` + tự thêm nhãn).
+- **Công việc (tasks)** dùng chung cho mọi sổ: tiêu đề, ghi chú, ngày, giờ, thời lượng, cả ngày, nhãn, ưu tiên, lặp lại (không / hằng ngày / hằng tuần chọn thứ / hằng tháng / mỗi N ngày), nhiều mốc nhắc trước; hoàn thành **từng lần** qua `doneDates`; nhãn đỏ `"Quá hạn"`.
+- **Nút `+` nổi thêm nhanh** với parser tiếng Việt (`src/lib/tasks.js`: `gym 18h`, `nộp báo cáo ngày mai 9h`, `dd/mm`).
+- **Nhắc việc khi app mở** (`src/lib/taskReminders.js`): kiểm tra mỗi 30 giây và khi mở lại tab → banner trên cùng + rung (`navigator.vibrate`) + âm báo Web Audio + `registration.showNotification`; hiện banner `"Bạn bỏ lỡ…"` nếu có mốc nhắc qua giờ khi app đóng.
+- **Đưa vào Lịch điện thoại** (`src/lib/ics.js`): nút **Thêm vào Google Calendar** (có `recur`) và **Tải file .ics** (CRLF, `TZID=Asia/Ho_Chi_Minh`, `RRULE`, `VALARM`, thoát ký tự đặc biệt).
+- **Nối vào Lịch (`#lich`)**: hiện chấm nhỏ trên ô ngày có việc và mục `"Việc trong ngày"` ngay dưới danh sách thu chi.
+- Test Vitest cho parser thêm nhanh, hoàn thành từng lần, quá hạn, nhắc việc và xuất `.ics` (`RRULE:FREQ=DAILY;INTERVAL=2`, `TRIGGER:-PT30M`) trong `tests/tasks.ics.test.js`.
+
 ## 0.6.0 — Mốc 5: Cài đặt, Tìm kiếm, Định kì, Nhiều sổ, 6 Theme & Sao lưu
 - Màn **Khác (`#khac`)** đầy đủ cài đặt cơ bản: chuyển 2 công tắc `"Chế độ hỗ trợ nhập liên tục"` và `"Bàn phím như máy tính"` từ màn Nhập vào sang Khác; bổ sung số dư ban đầu, hiển thị số dư đầu kì trên báo cáo, ngày bắt đầu tháng (1–28), tháng bắt đầu năm (1–12), số tiền trên Lịch, thứ bắt đầu lịch, thứ tự hiển thị danh mục (tự chọn / dùng nhiều nhất), tab khởi động, loại nhập mặc định, thông báo nhắc ghi chép hàng ngày (`registration.showNotification`), xóa tất cả dữ liệu (xác nhận 2 bước).
 - **Khóa mã PIN 4 số** (`src/lib/pin.js`, `src/ui/pinlock.js`): lưu hash SHA-256 qua `crypto.subtle`, khóa khi mở app.

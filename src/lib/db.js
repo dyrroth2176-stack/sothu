@@ -64,6 +64,7 @@ export const DEFAULT_SETTINGS = {
   dailyReminderEnabled: false,
   dailyReminderTime: '21:00',
   pinHash: '',
+  taskLabels: ['gym', 'học', 'nộp báo cáo', 'ứng tuyển', 'khác'],
 };
 
 function makeId() {
@@ -431,6 +432,69 @@ export async function processRecurringTransactions(upToDateKey, bookId = null) {
     await tx.done;
   }
   return createdCount;
+}
+
+export async function listTasks() {
+  const db = await initDB();
+  const rows = await db.getAll('tasks');
+  return rows.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return (a.time || '').localeCompare(b.time || '');
+  });
+}
+
+export async function getTask(id) {
+  const db = await initDB();
+  return db.get('tasks', id);
+}
+
+export async function saveTask(task) {
+  const title = String(task.title || '').trim();
+  if (!title) throw new Error('Tiêu đề công việc không được để trống.');
+  if (!isValidDateKey(task.date)) throw new Error('Ngày công việc không hợp lệ.');
+
+  const db = await initDB();
+  const existing = task.id ? await db.get('tasks', task.id) : null;
+  const now = Date.now();
+  const record = {
+    id: existing?.id || task.id || makeId(),
+    title,
+    notes: String(task.notes || '').trim(),
+    date: task.date,
+    time: task.allDay ? '' : String(task.time || '').trim(),
+    durationMin: task.allDay ? null : (Number(task.durationMin) || 60),
+    allDay: Boolean(task.allDay),
+    labels: Array.isArray(task.labels) ? [...new Set(task.labels.filter(Boolean))] : [],
+    priority: ['low', 'normal', 'high'].includes(task.priority) ? task.priority : 'normal',
+    repeat: task.repeat && task.repeat.freq && task.repeat.freq !== 'none' ? task.repeat : null,
+    remindBefore: Array.isArray(task.remindBefore)
+      ? [...new Set(task.remindBefore.map(Number).filter((n) => Number.isFinite(n) && n >= 0))]
+      : [],
+    doneDates: Array.isArray(task.doneDates)
+      ? [...new Set(task.doneDates)]
+      : existing?.doneDates || [],
+    createdAt: existing?.createdAt || now,
+    updatedAt: now,
+  };
+  await db.put('tasks', record);
+  return record;
+}
+
+export async function toggleTaskDoneDate(id, dateKey) {
+  const db = await initDB();
+  const task = await db.get('tasks', id);
+  if (!task) throw new Error(`Không tìm thấy việc: ${id}`);
+  const set = new Set(Array.isArray(task.doneDates) ? task.doneDates : []);
+  if (set.has(dateKey)) set.delete(dateKey);
+  else set.add(dateKey);
+  const next = { ...task, doneDates: [...set].sort(), updatedAt: Date.now() };
+  await db.put('tasks', next);
+  return next;
+}
+
+export async function deleteTask(id) {
+  const db = await initDB();
+  await db.delete('tasks', id);
 }
 
 /**

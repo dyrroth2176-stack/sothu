@@ -1,0 +1,272 @@
+/* Màn hình Kế hoạch & Nhắc việc (Mốc 6) */
+
+.kehoach {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 84px;
+}
+
+.seg--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.seg--4 .seg__btn {
+  font-size: 13px;
+  padding: 0 4px;
+}
+
+.kh-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kh-search {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.kh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kh-chip {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kh-chip--on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  color: var(--accent);
+}
+
+.kh-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kh-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.kh-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.kh-badge--overdue {
+  background: color-mix(in srgb, var(--expense) 22%, var(--surface));
+  color: var(--expense);
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.task-row:first-child {
+  border-top: 0;
+}
+
+.task-row--done .task-row__title {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+.task-check {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--text-dim);
+  background: transparent;
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-check--on {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.task-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-row__title {
+  font-size: 14.5px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.task-prio--high {
+  color: var(--expense);
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+.task-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* Form việc */
+.kh-form .field {
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+
+.kh-form .field__label {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.kh-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kh-box__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.kh-add-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kh-sync-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kh-sync-btn {
+  text-decoration: none;
+  font-size: 13px;
+  padding: 0 8px;
+  text-align: center;
+}
+
+/* Nút nổi thêm nhanh */
+.fab {
+  position: fixed;
+  right: max(16px, calc(50% - 264px));
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  z-index: 25;
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+  cursor: pointer;
+}
+
+/* Banner nhắc việc trên cùng */
+.rem-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  border-bottom: 1px solid var(--accent);
+  font-size: 13.5px;
+}
+
+.rem-banner__title {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--accent);
+}
+
+.rem-banner__close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Mục Việc trong ngày trên tab Lịch */
+.cal-day__tasks {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cal-day__tasks-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+}

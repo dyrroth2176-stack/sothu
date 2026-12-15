@@ -5,7 +5,10 @@ import {
   getAllSettings,
   getCategories,
   getTransactionsByDateRange,
+  listTasks,
+  toggleTaskDoneDate,
 } from '../lib/db.js';
+import { getTaskOccurrencesInRange, isTaskDoneOn } from '../lib/tasks.js';
 import {
   formatMonthPeriodLabel,
   formatShortDateWithWeekday,
@@ -45,15 +48,59 @@ function parseYM(str) {
   return { year, month };
 }
 
-// Điểm chờ cho Mốc 6 (Kế hoạch): trả về Set các dateKey có công việc trong kỳ.
-async function getTaskDotsForPeriod(_startDate, _endDate) {
-  return new Set();
+// Mốc 6: tính tập các dateKey có việc trong kỳ + danh sách việc theo ngày.
+async function getTasksForPeriod(startDate, endDate) {
+  const all = await listTasks();
+  const dots = new Set();
+  const byDate = new Map();
+  for (const task of all) {
+    const occs = getTaskOccurrencesInRange(task, startDate, endDate);
+    for (const d of occs) {
+      dots.add(d);
+      let list = byDate.get(d);
+      if (!list) {
+        list = [];
+        byDate.set(d, list);
+      }
+      list.push(task);
+    }
+  }
+  return { dots, byDate };
 }
 
-// Điểm chờ cho Mốc 6 (Kế hoạch): khu vực "Việc trong ngày" dưới danh sách thu chi.
-function renderDayTasksSlot(container, _selectedDate) {
-  container.hidden = true;
-  container.innerHTML = '';
+function renderDayTasksSlot(container, selectedDate, tasksByDate, onToggle) {
+  const items = tasksByDate.get(selectedDate) || [];
+  if (items.length === 0) {
+    container.hidden = true;
+    container.innerHTML = '';
+    return;
+  }
+  container.hidden = false;
+  container.innerHTML = `
+    <h3 class="cal-day__tasks-title">${S.calendar.dayTasksTitle}</h3>
+    <div class="cal-day__card">
+      ${items
+        .map((task) => {
+          const done = isTaskDoneOn(task, selectedDate);
+          return `
+            <div class="task-row ${done ? 'task-row--done' : ''}">
+              <button type="button" class="task-check ${done ? 'task-check--on' : ''}" data-cal-task-toggle="${task.id}" aria-pressed="${done}" aria-label="${escapeHtml(task.title)}">${done ? '✓' : ''}</button>
+              <button type="button" class="task-row__body" data-cal-task-edit="${task.id}">
+                <span class="task-row__title">${escapeHtml(task.title)}</span>
+                ${!task.allDay && task.time ? `<span class="task-row__meta">${task.time}</span>` : ''}
+              </button>
+            </div>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+  container.querySelectorAll('[data-cal-task-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => onToggle(btn.dataset.calTaskToggle));
+  });
+  container.querySelectorAll('[data-cal-task-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => navigate('kehoach', { edit: btn.dataset.calTaskEdit }));
+  });
 }
 
 export function renderLich(root, params) {
@@ -71,6 +118,7 @@ export function renderLich(root, params) {
     transactions: [],
     byDate: new Map(),
     taskDots: new Set(),
+    tasksByDate: new Map(),
     summary: { income: 0, expense: 0, total: 0 },
   };
 
@@ -304,7 +352,14 @@ export function renderLich(root, params) {
       `;
     }
 
-    renderDayTasksSlot(dayTasksEl, state.selectedDate);
+    renderDayTasksSlot(dayTasksEl, state.selectedDate, state.tasksByDate, async (taskId) => {
+      await toggleTaskDoneDate(taskId, state.selectedDate);
+      const taskInfo = await getTasksForPeriod(state.period.start, state.period.end);
+      if (destroyed) return;
+      state.taskDots = taskInfo.dots;
+      state.tasksByDate = taskInfo.byDate;
+      renderDayList();
+    });
   }
 
   async function loadPeriod(year, month, { preferredDate = null, direction = 0 } = {}) {
@@ -321,14 +376,15 @@ export function renderLich(root, params) {
       state.selectedDate = state.period.start;
     }
 
-    const [txs, taskDots] = await Promise.all([
+    const [txs, taskInfo] = await Promise.all([
       getTransactionsByDateRange(state.bookId, state.period.start, state.period.end),
-      getTaskDotsForPeriod(state.period.start, state.period.end),
+      getTasksForPeriod(state.period.start, state.period.end),
     ]);
     if (destroyed) return;
 
     state.transactions = txs;
-    state.taskDots = taskDots;
+    state.taskDots = taskInfo.dots;
+    state.tasksByDate = taskInfo.byDate;
     const agg = aggregateTransactions(txs);
     state.byDate = agg.byDate;
     state.summary = agg.summary;
