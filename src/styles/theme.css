@@ -1,0 +1,19 @@
+/* Theme mặc định: Monotone Black. Các theme khác (Mốc 5) chỉ cần đổi biến này
+   qua thuộc tính data-theme trên <html>. */
+:root {
+  --bg: #111113;
+  --surface: #1c1c1f;
+  --surface-2: #26262a;
+  --line: #2f2f34;
+  --text: #f2f2f4;
+  --text-dim: #9a9aa2;
+  --accent: #ff8c32;     /* tab đang chọn, nút chính, viền danh mục đang chọn */
+  --on-accent: #111113;
+  --income: #4da3ff;     /* thu nhập: xanh dương */
+  --expense: #ff6a3d;    /* chi tiêu: đỏ cam */
+  --sat: #4da3ff;        /* Thứ 7 */
+  --sun: #ff6a3d;        /* Chủ nhật */
+  --radius: 12px;
+  --tap: 48px;
+  color-scheme: dark;
+}

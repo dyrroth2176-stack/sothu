@@ -1,0 +1,60 @@
+# Hướng dẫn cho agent code (Antigravity, Claude…)
+
+Đọc file này trước, sau đó đọc **`docs/KE_HOACH_APP.md`** (đặc tả đầy đủ, làm theo đúng thứ tự mốc).
+
+## Trạng thái hiện tại
+- **Mốc 0 — Khung PWA: XONG** (v0.1.0). Vite + vite-plugin-pwa, thanh 5 tab, Khác → Giới thiệu, tự cập nhật, deploy GitHub Pages bằng Actions.
+- **Việc tiếp theo: Mốc 1 — Dữ liệu + Nhập vào.**
+
+## Ảnh tham chiếu
+Thư mục `reference/` (ảnh chụp app gốc) **không đưa lên GitHub** (repo công khai, có trong `.gitignore`). Người dùng tự chép vào `reference/` ở bản clone trên máy.
+
+## Lệnh
+```
+npm install          # lần đầu
+npm run dev          # chạy thử, mở http://localhost:5173
+npm test             # Vitest
+npm run build        # build ra dist/
+node scripts/make-icons.mjs   # chỉ khi muốn vẽ lại icon
+```
+Deploy: push lên nhánh `main` → GitHub Actions tự build và đưa lên Pages (`.github/workflows/deploy.yml`).
+Mỗi bản phát hành: **tăng `version` trong `package.json`** và ghi `CHANGELOG.md`. Số phiên bản hiện trong Khác → Giới thiệu và trong toast "Đã cập nhật phiên bản…".
+
+## Quyết định đã chốt (bổ sung/giải thích cho đặc tả)
+1. **Thanh tab:** 5 tab = Nhập vào, Lịch, Kế hoạch, Báo cáo, Ngân sách. "Khác" mở bằng nút ⋯ góc trên phải (route `#khac`). Đây là bản "Mặc định chốt" ở mục 3 của đặc tả.
+2. **Cập nhật:** dùng `registerType: 'prompt'` (KHÔNG phải `autoUpdate` như đặc tả ghi), vì `autoUpdate` sẽ tự tải lại trang giữa lúc người dùng đang nhập. Logic nằm ở `src/lib/update.js`:
+   - Bản mới được áp dụng khi vừa mở app (< 4 giây) hoặc khi app bị ẩn ≥ 1 giây, và chỉ khi không có form đang nhập dở.
+   - **Màn hình nào có form nhập dở phải đặt `data-dirty="true"` lên phần tử gốc** để chặn việc tự tải lại. Ô input đang được focus cũng chặn.
+   - `index.html` có script nhỏ tự tải lại một lần nếu file JS/CSS không tải được (lưới an toàn khi đổi bản).
+3. **Base path:** Vite dùng `BASE_PATH` (workflow truyền `/<tên-repo>/`). Đường dẫn trong code phải tương đối hoặc dùng `import.meta.env.BASE_URL`, không viết cứng `/`.
+4. **Giờ chốt ngày (05:00):** giao dịch chỉ lưu `date`, không lưu giờ. Giờ chốt chỉ dùng để chọn sẵn ngày mặc định khi nhập (nhập lúc 02:00 → ngày hôm trước).
+5. **Mục tiêu ngày:** cho chọn trong cài đặt, mặc định = chỉ tính thu danh mục `work`.
+6. **Quỹ riêng:** nạp quỹ = tạo một khoản chi danh mục "Tiết kiệm" có liên kết `fundId`.
+7. **Khoản định kỳ vào ngày 29–31:** tháng ngắn hơn thì lùi về ngày cuối tháng.
+8. **Ngày bắt đầu tháng ≠ 1:** mọi chỗ tính kỳ (ngân sách, báo cáo, lịch) phải đi qua một hàm chung trong `src/lib/dates.js`.
+9. **Việc (tasks)** dùng chung cho mọi sổ (không có `bookId`).
+
+## Bẫy đã gặp / cần nhớ
+- **Không ghi `package.json` bằng PowerShell `Set-Content -Encoding utf8`** (Windows PowerShell 5.1 thêm BOM → build lỗi). `vite.config.js` đã tự bỏ BOM, nhưng npm có thể vẫn lỗi.
+- **Thông báo trên Android:** dùng `registration.showNotification()`; `new Notification()` không chạy trên Chrome Android.
+- **File .ics:** app Google Calendar trên Android không mở được .ics (Lịch Samsung thì được). Link mẫu Google Calendar không đặt được mốc nhắc trước. Phải giữ cả hai nút.
+- **Xuất CSV:** thêm BOM UTF-8 (`﻿`) để Excel hiện đúng tiếng Việt.
+- **Ngày:** không dùng `toISOString()` để lấy `YYYY-MM-DD` (lệch múi giờ). Tiền lưu số nguyên đồng.
+
+## Quy tắc
+Xem mục 9 của đặc tả. Tóm tắt: chuỗi giao diện tiếng Việt đặt trong `src/lib/strings.js`; không gọi server ngoài; mọi thao tác xóa phải xác nhận; mỗi mốc một commit tiếng Việt, kèm CHANGELOG và tăng phiên bản; viết test Vitest cho `money`, `dates`, `calc`, `recurrence`, migration.
+
+## Cấu trúc hiện có
+```
+index.html               khung HTML, topbar + #screen + tabbar + toast
+vite.config.js           PWA manifest, BASE_PATH, __APP_VERSION__
+src/main.js              khởi động, map route → màn hình
+src/router.js            hash router (#nhap, #lich, #kehoach, #baocao, #ngansach, #khac)
+src/lib/strings.js       chuỗi tiếng Việt
+src/lib/update.js        cơ chế cập nhật
+src/ui/tabbar.js, toast.js
+src/screens/khac.js      Khác (hiện mới có Giới thiệu)
+src/styles/theme.css     biến màu (theme Monotone Black)
+src/styles/base.css
+scripts/make-icons.mjs   vẽ icon PNG không cần thư viện
+```

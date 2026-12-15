@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111113" />
+    <meta name="description" content="Sổ thu chi và kế hoạch cá nhân" />
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>Sổ Thu</title>
+    <script>
+      // Lưới an toàn khi cập nhật: nếu file JS/CSS của app không tải được
+      // (bản cũ vừa bị thay), tải lại trang một lần để lấy bản mới.
+      addEventListener('error', function (e) {
+        var t = e.target;
+        var isAsset = t && (t.tagName === 'SCRIPT' ||
+          (t.tagName === 'LINK' && (t.rel === 'stylesheet' || t.rel === 'modulepreload')));
+        if (!isAsset) return;
+        var k = 'sothu.assetReload', last = +sessionStorage.getItem(k) || 0;
+        if (Date.now() - last < 10000) return;
+        sessionStorage.setItem(k, Date.now());
+        location.reload();
+      }, true);
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <h1 id="title" class="topbar__title">Sổ Thu</h1>
+        <a class="topbar__more" href="#khac" aria-label="Khác">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        </a>
+      </header>
+      <main id="screen" class="screen" tabindex="-1"></main>
+      <nav id="tabbar" class="tabbar" aria-label="Điều hướng chính"></nav>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
